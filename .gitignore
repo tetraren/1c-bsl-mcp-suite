@@ -1,0 +1,6 @@
+dist/
+work/
+.stage/
+*.zip
+*.sha256
+*.log
