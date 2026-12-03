@@ -63,7 +63,7 @@ function Parse-McpResponse($response) {
 $suiteRoot = Split-Path -Parent $PSScriptRoot
 $workBase = Join-Path $suiteRoot ('work\smoke-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 # Deliberately test spaces and Cyrillic characters in both bundle and project paths.
-$bundleDir = Join-Path $workBase 'Комплект Desktop try2.28'
+$bundleDir = Join-Path $workBase 'Комплект Desktop Тест'
 $dataDir = Join-Path $workBase 'Данные клиента'
 $projectDir = if ($InPlace -and $SampleProject) { $SampleProject } else { Join-Path $workBase 'Проект 1С Тест' }
 $managedDir = Join-Path $dataDir 'managed'
@@ -99,6 +99,7 @@ try {
         if (!$InPlace) {
             $null = & robocopy $SampleProject $projectDir /E /NFL /NDL /NJH /NJS /NP
             if ($LASTEXITCODE -ge 8) { throw "Failed to copy sample project ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0
         }
     } else {
         $modDir = Join-Path $projectDir 'CommonModules\Проверка\Ext'

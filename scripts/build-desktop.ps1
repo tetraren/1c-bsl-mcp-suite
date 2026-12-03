@@ -69,6 +69,7 @@ function Copy-Tree([string]$src, [string]$dst) {
     if ($LASTEXITCODE -ge 8) {
         throw "robocopy failed ($LASTEXITCODE): $src -> $dst"
     }
+    $global:LASTEXITCODE = 0
 }
 
 $manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -80,10 +81,11 @@ $goExe = Find-Tool $GoExecutable @(
 $rsrcExe = Find-Tool $RsrcExecutable @(
     (Join-Path $WorkspaceRoot '.work\rsrc-v0.10.2.exe')
 ) ''
-$jdkDir = Find-Tool $JdkSource @(
-    (Resolve-WorkspacePath $c.jdk.sourceDir),
-    (Resolve-WorkspacePath $c.jdk.fallbackDir)
-) ''
+$jdkCandidates = @((Resolve-WorkspacePath $c.jdk.sourceDir))
+if ($c.jdk.PSObject.Properties['fallbackDir'] -and $c.jdk.fallbackDir) {
+    $jdkCandidates += (Resolve-WorkspacePath $c.jdk.fallbackDir)
+}
+$jdkDir = Find-Tool $JdkSource $jdkCandidates ''
 $javaHomeDir = Find-Tool $JavaHome @(
     $jdkDir,
     $env:JAVA_HOME
@@ -92,7 +94,8 @@ $gradleHomeDir = Find-Tool $GradleUserHome @(
     (Join-Path $WorkspaceRoot 'tmp\bslls-toolchain\gradle')
 ) ''
 $initScriptPath = Find-Tool $InitScript @(
-    (Join-Path $WorkspaceRoot 'tmp\try2-hub-integration\offline.init.gradle')
+    (Join-Path (Resolve-WorkspacePath $c.ls.repoPath) 'gradle\workspace-ajc.init.gradle'),
+    (Join-Path $WorkspaceRoot 'tmp\bslls-toolchain\workspace.init.gradle')
 ) ''
 
 $buildSet = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)

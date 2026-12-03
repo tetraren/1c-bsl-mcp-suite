@@ -45,7 +45,7 @@
 Строгая проверка контрольных сумм по `manifest.json` (для релизного CI/CD):
 
 ```powershell
-.\scripts\build-desktop.ps1 -Profile All -VerifyExpectedSha -OutputDirectory ..\dist
+.\scripts\build-desktop.ps1 -Profile All -VerifyExpectedSha
 ```
 
 ### 3. Сквозная проверка All-in-One (`smoke-desktop.ps1`)
@@ -53,9 +53,9 @@
 Распаковывает собранный ZIP в путь с пробелами и кириллицей, проверяет SHA-256 всех файлов по `versions.json`, запускает комплектные `java` + `bsllsmod.jar` + `bsl-sync-hub.exe`, регистрирует проект, проверяет телеметрию индексации, MCP `list_workspace_folders`, `document_symbols` (включая регистр буквы диска), дельта-обновление после правки файла и чистое отключение:
 
 ```powershell
-.\scripts\smoke-desktop.ps1 -ZipPath .\dist\BSL-Desktop-AllInOne-0.2.0-try2.27-windows-x64.zip -SampleProject ..\examples\TestBSL
+.\scripts\smoke-desktop.ps1 -ZipPath .\dist\BSL-Desktop-AllInOne-0.2.3-windows-x64.zip -SampleProject ..\examples\TestBSL
 ```
 
 ## Серверная конфигурация
 
-Эталонный `compose.yaml` для Linux Docker находится в [`server/compose.yaml`](server/compose.yaml). Подробные системные требования и формулы памяти/CPU — в [`../REQUIREMENTS.md`](../REQUIREMENTS.md).
+Эталонный `compose.yaml` для Linux Docker находится в [`server/compose.yaml`](server/compose.yaml). Подробные системные требования и формулы памяти/CPU — в [`server/REQUIREMENTS.md`](server/REQUIREMENTS.md).
