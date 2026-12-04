@@ -113,7 +113,7 @@ claude mcp add --transport http bsl http://127.0.0.1:39500/mcp
 
 Проект построен на открытых решениях сообщества 1С и JVM. Огромная благодарность авторам и мейнтейнерам:
 - **[1c-syntax/bsl-language-server](https://github.com/1c-syntax/bsl-language-server)** (GNU LGPL v3.0) - фундамент парсера, диагностики и LSP/MCP для BSL.
-- **[ibcmd-rs](https://github.com/khorevaa/ibcmd-rs)** - быстрая Rust-реализация чтения контейнеров и форматов 1С.
+- **[Untru/ibcmd-rs](https://github.com/Untru/ibcmd-rs)** (MIT) - быстрая Rust-реализация чтения контейнеров и форматов 1С.
 - **Saby / v8unpack** - исследования бинарного формата контейнеров `.cf` / `.cfe`.
 - **Eclipse Semeru / OpenJ9** (GPLv2+CPE / EPL-2.0 с Secondary License GPLv2+CPE) - экономичная открытая JVM.
 - **Casdoor** (Apache-2.0) - готовый OAuth 2.0 / OIDC провайдер для серверного режима.
