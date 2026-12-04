@@ -8,7 +8,7 @@
 ## [0.2.4] - 2026-12-04
 - Встроенная JVM переведена с полной JDK на минимальный `jlink`-образ Eclipse Semeru 25 Open Edition (OpenJ9, 21 модуль): архив All-in-One уменьшен с 374.9 МБ до ~220 МБ.
 - `build-desktop.ps1` распаковывает `bootJar` (`-Djarmode=tools extract`) для нативного кэширования OpenJ9 Shared Classes Cache и быстрого старта.
-- Серверные шаблоны (`server/compose.yaml`, `server/REQUIREMENTS.md`) обновлены под `bsl-semeru-jlink:25.0.5.0`.
+- Серверные шаблоны (`server/compose.yaml`) обновлены под `bsl-semeru-jlink:25.0.5.0`.
 
 ## [0.2.3] - 2026-12-03
 - Включены `BSLSyncClient 0.2.3`, `BSLHub 0.4.9`, `BSLLSmod 0.2.29` и новый `BSLunpack` (Go + `ibcmd-rs` без Python).

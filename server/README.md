@@ -83,7 +83,7 @@ docker build -t ghcr.io/tetraren/bslls-sqlite:0.2.30 -f server/Dockerfile server
 
 ## 4. Варианты развертывания в Docker Compose
 
-Базовый шаблон находится в [compose.yaml](compose.yaml), а расширенный контрольный лист безопасности и лимитов - в [REQUIREMENTS.md](REQUIREMENTS.md).
+Базовый шаблон находится в [compose.yaml](compose.yaml).
 
 ### Подготовка каталогов и прав (Linux хост)
 
