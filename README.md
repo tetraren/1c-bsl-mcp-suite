@@ -78,9 +78,9 @@ claude mcp add --transport http bsl http://127.0.0.1:39500/mcp
 |---|---|---|
 | **1c-bsl-mcp-suite** | Сборка Desktop All-in-One / Thin и серверный Docker-стек | этот репозиторий |
 | **bsl-language-server-sqlite** | Форк BSL Language Server с SQLite-кэшем, WAL-дельтами и MCP (`bslls-sqlite.jar`) | [bsl-language-server-sqlite](https://github.com/tetraren/bsl-language-server-sqlite) |
-| **BSLHub** | Go-шлюз: OAuth 2.0, Sync API, бюджет памяти, управление анализатором | [BSLHub](https://github.com/tetraren/BSLHub) |
-| **BSLSyncClient** | Windows GUI-клиент: мониторинг ФС, локальный MCP и синхронизация с сервером | [BSLSyncClient](https://github.com/tetraren/BSLSyncClient) |
-| **BSLunpack** | Распаковщик и кэширующий инкрементальный импортер `.cf` / `.cfe` | [BSLunpack](https://github.com/tetraren/BSLunpack) |
+| **bsl-hub** | Go-шлюз: OAuth 2.0, Sync API, бюджет памяти, управление анализатором | [bsl-hub](https://github.com/tetraren/bsl-hub) |
+| **bsl-sync-client** | Windows GUI-клиент: мониторинг ФС, локальный MCP и синхронизация с сервером | [bsl-sync-client](https://github.com/tetraren/bsl-sync-client) |
+| **bsl-unpack** | Распаковщик и кэширующий инкрементальный импортер `.cf` / `.cfe` | [bsl-unpack](https://github.com/tetraren/bsl-unpack) |
 | **ibcmd-rs** | Форк Rust-декодера контейнеров 1С (потоковый режим и старые форматы CF) | [ibcmd-rs](https://github.com/tetraren/ibcmd-rs) |
 
 ---
