@@ -314,7 +314,8 @@ try {
             clientInfo      = @{ name = 'bslsuite-smoke'; version = '1.0' }
         }
     }
-    $sessionId = $initResp.Headers['Mcp-Session-Id']
+    $sessionId = ($initResp.Headers['Mcp-Session-Id'] | Select-Object -First 1)
+    if ($sessionId) { $sessionId = "$sessionId".Trim() }
     if (!$sessionId) { throw 'Missing Mcp-Session-Id header' }
     $mcpHeaders['Mcp-Session-Id'] = $sessionId
     $mcpHeaders['MCP-Protocol-Version'] = '2025-11-25'
