@@ -1,15 +1,15 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
       "ref": "feature/revision-indexing",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "4c94d0a4d900c9182294178398af97036d4e64fd958a4bb8e5fdd085ed7d94c9"
+      "expectedSha256": "727d4dda466686e8668d39b6ae7d1cd345b446498e35ffbd9202e89b7e6203a8"
     },
     "hub": {
       "repoPath": "BSLHub",
@@ -38,9 +38,9 @@
       "targetCodecDir": "codec"
     },
     "jdk": {
-      "version": "Microsoft OpenJDK 25.0.5.1+2",
-      "runtimeLayout": "Full module image",
-      "sourceDir": "tmp/bslls-toolchain/jdk-25.0.5.1+2",
+      "version": "IBM Semeru Runtime Open Edition 25.0.5.0.3 (OpenJ9 jlink)",
+      "runtimeLayout": "jlink 21-module image (GPLv2+CPE / EPL-2.0)",
+      "sourceDir": "tmp/bslls-toolchain/semeru25-jlink-win",
       "targetDir": "java"
     }
   }

@@ -10,7 +10,7 @@
 | Анализатор | BSLLSmod `1.1.0-rc.9-try2.26` (тег `try2.26`) |
 | Ревизия | `bdd99d4febb` (2 декабря 2026) |
 | SHA-256 JAR | `91dab3b8ae98bd3a5143da3c5645c7284755c3d78a7d6fc88e581ac90fc37844` |
-| Образ JVM | `eclipse-temurin@sha256:ce2ef9d2d67a68de5e196d4de9d743327c44a10b57fe02ec39f572c652cacfd3` (JDK `25.0.5.1+2`) |
+| Образ JVM | `bsl-semeru-jlink:25.0.5.0` (IBM Semeru Runtime Open Edition 25.0.5.0.3 / Eclipse OpenJ9, `jlink` 21 модуль, `debian:trixie-slim`, GPLv2+CPE / EPL-2.0; ранее `eclipse-temurin:25-jdk`) |
 | Режим анализатора | `mcp --protocol streamable --hub-managed --server.port=8080` |
 | Hub | `bsl-sync-hub:0.4.6` |
 | Compose-проект | `bsl-sync` |

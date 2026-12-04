@@ -132,12 +132,32 @@ try {
     $hubErr = Join-Path $logsDir 'hub.stderr.log'
 
     $javaArgs = New-Object System.Collections.Generic.List[string]
-    [void]$javaArgs.Add('-XX:+UseCompactObjectHeaders')
-    if (![string]::IsNullOrWhiteSpace($Heap)) {
-        [void]$javaArgs.Add("-Xmx$($Heap.Trim())")
-    }
-    if ($Cpus -gt 0) {
-        [void]$javaArgs.Add("-XX:ActiveProcessorCount=$Cpus")
+    $releaseFile = Join-Path $bundleDir 'java\release'
+    $isOpenJ9 = (Test-Path -LiteralPath $releaseFile) -and ((Get-Content -LiteralPath $releaseFile -Raw) -match 'openj9|semeru')
+    if ($isOpenJ9) {
+        $sccDir = Join-Path $dataDir 'scc'
+        [void][IO.Directory]::CreateDirectory($sccDir)
+        [void]$javaArgs.Add('-Xms128m')
+        if (![string]::IsNullOrWhiteSpace($Heap)) {
+            [void]$javaArgs.Add("-Xmx$($Heap.Trim())")
+        }
+        if ($Cpus -gt 0) {
+            [void]$javaArgs.Add("-XX:ActiveProcessorCount=$Cpus")
+        }
+        [void]$javaArgs.Add('-XX:+IdleTuningGcOnIdle')
+        [void]$javaArgs.Add('-XX:+IdleTuningCompactOnIdle')
+        [void]$javaArgs.Add('-XX:IdleTuningMinIdleWaitTime=30')
+        [void]$javaArgs.Add("`"-Xshareclasses:name=bsllsmod,cacheDir=$sccDir,nonfatal`"")
+        [void]$javaArgs.Add('-Xscmx160m')
+        [void]$javaArgs.Add('-Xscmaxaot48m')
+    } else {
+        [void]$javaArgs.Add('-XX:+UseCompactObjectHeaders')
+        if (![string]::IsNullOrWhiteSpace($Heap)) {
+            [void]$javaArgs.Add("-Xmx$($Heap.Trim())")
+        }
+        if ($Cpus -gt 0) {
+            [void]$javaArgs.Add("-XX:ActiveProcessorCount=$Cpus")
+        }
     }
     [void]$javaArgs.Add('-Dserver.address=127.0.0.1')
     [void]$javaArgs.Add('-Dserver.port=0')

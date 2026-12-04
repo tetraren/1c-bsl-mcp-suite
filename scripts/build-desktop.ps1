@@ -228,27 +228,45 @@ function Build-Bundle([string]$bundleProfile) {
             sha256      = $hubSha
         })
 
-        $lsSrc = Resolve-WorkspacePath $c.ls.artifact
-        if (!(Test-Path -LiteralPath $lsSrc)) { throw "Missing BSLLSmod JAR: $lsSrc" }
-        $lsDst = Join-Path $stageRoot $c.ls.targetFile
-        Copy-Item -LiteralPath $lsSrc -Destination $lsDst -Force
-        $lsSha = Get-Sha256Lower $lsDst
-        Verify-ExpectedHash 'ls' $lsSha $c.ls.expectedSha256
-        $lsGit = Get-GitMeta (Resolve-WorkspacePath $c.ls.repoPath)
-        [void]$entries.Add([ordered]@{
-            file        = $c.ls.targetFile
-            version     = $c.ls.version
-            revision    = $lsGit.revision
-            workingTree = $lsGit.workingTree
-            sha256      = $lsSha
-        })
-
         if (!$jdkDir -or !(Test-Path -LiteralPath (Join-Path $jdkDir 'bin\java.exe'))) {
             throw "Bundled JDK not found. Pass -JdkSource or place JDK at $($c.jdk.sourceDir)."
         }
         $javaDst = Join-Path $stageRoot $c.jdk.targetDir
         Copy-Tree $jdkDir $javaDst
         $javaExeDst = Join-Path $javaDst 'bin\java.exe'
+
+        $lsSrc = Resolve-WorkspacePath $c.ls.artifact
+        if (!(Test-Path -LiteralPath $lsSrc)) { throw "Missing BSLLSmod JAR: $lsSrc" }
+        $lsSourceSha = Get-Sha256Lower $lsSrc
+        Verify-ExpectedHash 'ls' $lsSourceSha $c.ls.expectedSha256
+        $lsDst = Join-Path $stageRoot $c.ls.targetFile
+        $extractTmp = Join-Path ([IO.Path]::GetTempPath()) ('bsllsmod-extract-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        [void][IO.Directory]::CreateDirectory($extractTmp)
+        try {
+            & $javaExeDst -Djarmode=tools -jar $lsSrc extract --destination $extractTmp
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract BSLLSmod bootJar ($LASTEXITCODE)" }
+            $extractedJar = Get-ChildItem -LiteralPath $extractTmp -Filter '*.jar' -File | Select-Object -First 1
+            if (!$extractedJar) { throw "Extracted thin JAR not found in $extractTmp" }
+            Copy-Item -LiteralPath $extractedJar.FullName -Destination $lsDst -Force
+            $extractedLib = Join-Path $extractTmp 'lib'
+            if (Test-Path -LiteralPath $extractedLib) {
+                Copy-Tree $extractedLib (Join-Path $stageRoot 'lib')
+            }
+        } finally {
+            if (Test-Path -LiteralPath $extractTmp) { Remove-Item -LiteralPath $extractTmp -Recurse -Force }
+        }
+        $lsSha = Get-Sha256Lower $lsDst
+        $lsGit = Get-GitMeta (Resolve-WorkspacePath $c.ls.repoPath)
+        [void]$entries.Add([ordered]@{
+            file         = $c.ls.targetFile
+            version      = $c.ls.version
+            revision     = $lsGit.revision
+            workingTree  = $lsGit.workingTree
+            sha256       = $lsSha
+            sourceSha256 = $lsSourceSha
+            layout       = 'extracted'
+        })
+
         $modulesDst = Join-Path $javaDst 'lib\modules'
         [void]$entries.Add([ordered]@{
             file    = 'java/bin/java.exe'
