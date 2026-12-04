@@ -8,6 +8,7 @@
     [int] $Cpus = 0,
     [int] $IndexTimeoutSec = 120,
     [int] $Port = 39547,
+    [switch] $AsciiPaths,
     [switch] $KeepTemp
 )
 
@@ -62,10 +63,10 @@ function Parse-McpResponse($response) {
 
 $suiteRoot = Split-Path -Parent $PSScriptRoot
 $workBase = Join-Path $suiteRoot ('work\smoke-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-# Deliberately test spaces and Cyrillic characters in both bundle and project paths.
-$bundleDir = Join-Path $workBase 'Комплект Desktop Тест'
-$dataDir = Join-Path $workBase 'Данные клиента'
-$projectDir = if ($InPlace -and $SampleProject) { $SampleProject } else { Join-Path $workBase 'Проект 1С Тест' }
+# Deliberately test spaces (and Cyrillic characters when Windows ACP supports them).
+$bundleDir = Join-Path $workBase $(if ($AsciiPaths) { 'BSL Desktop Test' } else { 'Комплект Desktop Тест' })
+$dataDir = Join-Path $workBase $(if ($AsciiPaths) { 'Client Data' } else { 'Данные клиента' })
+$projectDir = if ($InPlace -and $SampleProject) { $SampleProject } else { Join-Path $workBase $(if ($AsciiPaths) { 'Project 1C Test' } else { 'Проект 1С Тест' }) }
 $managedDir = Join-Path $dataDir 'managed'
 $indexDir = Join-Path $dataDir 'index'
 $tmpDir = Join-Path $dataDir 'tmp'

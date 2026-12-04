@@ -60,7 +60,7 @@ jobs:
         shell: pwsh
         run: |
           $zip = (Get-ChildItem BSLSuite\dist -Filter 'BSL-Desktop-AllInOne-*.zip' | Select-Object -First 1).FullName
-          .\BSLSuite\scripts\smoke-desktop.ps1 -ZipPath $zip
+          .\BSLSuite\scripts\smoke-desktop.ps1 -ZipPath $zip -AsciiPaths
 
       - uses: actions/upload-artifact@v4
         with:

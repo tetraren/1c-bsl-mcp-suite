@@ -3,7 +3,7 @@ FROM debian:trixie-slim AS builder
 ARG SEMERU_VERSION=25.0.5.0
 ARG SEMERU_URL=https://github.com/ibmruntimes/semeru25-binaries/releases/download/jdk-${SEMERU_VERSION}/ibm-semeru-open-jdk_x64_linux_${SEMERU_VERSION}.tar.gz
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates tar && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates tar binutils && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /work
 RUN curl -fsSL "${SEMERU_URL}" -o semeru-jdk.tar.gz \
@@ -22,7 +22,7 @@ RUN curl -fsSL "${SEMERU_URL}" -o semeru-jdk.tar.gz \
 COPY bslls-sqlite.jar /work/bslls-sqlite.jar
 RUN mkdir -p /opt/bslls-sqlite \
     && /opt/java/semeru25/bin/java -Djarmode=tools -jar /work/bslls-sqlite.jar extract --destination /opt/bslls-sqlite \
-    && mv /opt/bslls-sqlite/*.jar /opt/bslls-sqlite/bslls-sqlite.jar \
+    && if [ ! -f /opt/bslls-sqlite/bslls-sqlite.jar ]; then mv /opt/bslls-sqlite/*.jar /opt/bslls-sqlite/bslls-sqlite.jar; fi \
     && chmod -R a+rX /opt/bslls-sqlite \
     && rm /work/bslls-sqlite.jar
 
