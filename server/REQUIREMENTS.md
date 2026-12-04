@@ -63,7 +63,7 @@ services:
       BSL_HUB_CACHE_ROOT: /hub-cache
       BSL_HUB_CONTROL_TOKEN_FILE: /run/bsl-hub-control-token
     volumes:
-      - /opt/bsl/workspaces/fffa1230-7d90-4bf7-8185-c5636f1ea122:/workspaces/fffa1230-7d90-4bf7-8185-c5636f1ea122:ro
+      - /opt/bsl/workspaces/<owner-uuid>:/workspaces/<owner-uuid>:ro
       - /opt/bsl/analyzer-budget/bsl-budget.jar:/opt/bsl-budget.jar:ro
       - /opt/bsl/analyzer-budget/metrics:/run/bsl-budget:rw
       - type: bind
@@ -147,18 +147,18 @@ services:
     depends_on:
       - bsl
     environment:
-      RESOURCE: ${BSL_ORIGIN:-https://myvpn.mytunnel.org}/bsl/mcp
-      ISSUER: ${BSL_ORIGIN:-https://myvpn.mytunnel.org}/bsl/auth/orgs/bsl
+      RESOURCE: ${BSL_ORIGIN:-https://bsl.example.com}/bsl/mcp
+      ISSUER: ${BSL_ORIGIN:-https://bsl.example.com}/bsl/auth/orgs/bsl
       JWKS: http://casdoor:8000/.well-known/jwks
       USERINFO: http://casdoor:8000/api/userinfo
       BSL_ENDPOINT: http://bsl:8080/mcp
       CASDOOR_DIRECTORY_API: http://casdoor:8000/api
       WORKSPACE_ROOT: /workspaces
       SYNC_CLIENT_ID: 32903e5e4303e07ca8fe
-      SYNC_RESOURCE: ${BSL_ORIGIN:-https://myvpn.mytunnel.org}/sync
+      SYNC_RESOURCE: ${BSL_ORIGIN:-https://bsl.example.com}/bsl/sync
       SYNC_STATE_ROOT: /sync-state
       BSL_MEMORY_SAMPLE: /run/bsl-budget/sample.json
-      BSL_ENDPOINT_OWNER: fffa1230-7d90-4bf7-8185-c5636f1ea122
+      BSL_ENDPOINT_OWNER: <owner-uuid>
       BSL_ALTERNATIVES: '[]'
       BSL_HUB_CONTROL_URL: http://bsl:8080/_hub/v1
       BSL_HUB_CONTROL_TOKEN_FILE: /run/bsl-hub-control-token

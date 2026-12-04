@@ -14,7 +14,7 @@
 
 1. **Вход и TLS (Nginx или Caddy)** - принимает внешний HTTPS-трафик на порту 443 и маршрутизирует:
    - `/bsl/mcp` -> `BSLHub` (Streamable HTTP MCP для ИИ-агентов);
-   - `/sync` -> `BSLHub` (дельта-синхронизация от `BSL Sync Client Thin`);
+   - `/bsl/sync` -> `BSLHub` (дельта-синхронизация от `BSL Sync Client Thin`);
    - `/bsl/auth` -> OAuth 2.0 / OIDC провайдер (комплектный Casdoor или внешний IdP).
 2. **Шлюз и планировщик `BSLHub` (Go)** - проверяет JWT-токены (JWKS), изолирует права по `owner` UUID, принимает инкрементальные пакеты синхронизации, ведет очередь публикаций и управляет бюджетом памяти анализатора.
 3. **Анализатор `bslls-sqlite` (Java 25 / Eclipse Semeru OpenJ9 `jlink`)** - работает во внутренней изолированной Docker-сети (`internal: true`, без доступа наружу), обслуживает 12 MCP-инструментов, хранит индекс в SQLite и отдает метрики памяти через `-javaagent:/opt/bsl-budget.jar`.
@@ -142,7 +142,7 @@ sudo chmod 0400 /opt/bsl/prototype/private/control-token
 ### Настройка HTTPS (Nginx / Caddy)
 
 `BSLHub` слушает только `127.0.0.1:18550`. Снаружи перед ним ставится Reverse Proxy с TLS:
-- проксируйте `/bsl/mcp` и `/sync` на `http://127.0.0.1:18550` (с выключенной буферизацией `proxy_buffering off;` для Streamable HTTP / SSE);
+- проксируйте `/bsl/mcp` и `/bsl/sync` на `http://127.0.0.1:18550` (с выключенной буферизацией `proxy_buffering off;` для Streamable HTTP / SSE);
 - проксируйте `/.well-known/oauth-protected-resource` и `/bsl/auth` на Hub / Casdoor;
 - в Caddy достаточно 6 строк в `Caddyfile` с автоматическим Let's Encrypt сертификатом.
 
@@ -219,7 +219,7 @@ SQLite-кэш (`/hub-cache`) - полностью производный арт�
 docker ps --filter name=bsl-sync
 
 # 2. Проверка Sync metadata endpoint
-curl -sS http://127.0.0.1:18550/sync
+curl -sS http://127.0.0.1:18550/bsl/sync
 
 # 3. Проверка внешнего MCP (без токена должен вернуть 401 с OAuth-заголовком, не 502/503)
 curl -sS -i https://bsl.example.com/bsl/mcp | head -n 12

@@ -9,7 +9,7 @@
       "version": "0.2.5",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "5bb09eac94430249e300617aa4e39c70a55fbdf36e14e41bfd424a7dadbb80e9"
+      "expectedSha256": "2bdde04c03e5c4ff7959b7f3c040413f4116ce0e05cf063bda84715303ceff0d"
     },
     "hub": {
       "repoPath": "BSLHub",
@@ -17,7 +17,7 @@
       "version": "0.4.11",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": "1cd7e707af05cd4963975735e282b2e1079c98044a44b57d4bc0111fa1706cac"
+      "expectedSha256": "526f3e298b6b7cb606ed8f0f539786dd2081e4f3fbd5120a85cc6c4ce9ef035d"
     },
     "ls": {
       "repoPath": "BSLLSmod",
