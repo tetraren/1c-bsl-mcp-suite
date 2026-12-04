@@ -52,27 +52,32 @@
 
 ---
 
-## 3. Образ анализатора `bsl-semeru-jlink`
+## 3. Docker-образы (`ghcr.io` и офлайн-архивы)
 
-Вместо полного образа JDK (~616 МБ на диске / 162 МБ сжатый) используется минимальный `jlink`-образ на базе **IBM Semeru Runtime Open Edition 25 (Eclipse OpenJ9)** и `debian:trixie-slim` (~276 МБ на диске / **~90 МБ** сжатый):
-- Лицензия: **GPLv2 + Classpath Exception** и **EPL-2.0 (Secondary License GPLv2+CPE)** - полностью совместимо со свободной поставкой в контейнере.
-- Включен ровно 21 модуль JDK (`java.base`, `java.compiler`, `java.desktop`, `java.instrument`, `java.logging`, `java.management`, `java.naming`, `java.net.http`, `java.prefs`, `java.scripting`, `java.security.jgss`, `java.sql`, `java.xml`, `jdk.charsets`, `jdk.crypto.ec`, `jdk.jfr`, `jdk.localedata`, `jdk.management`, `jdk.unsupported`, `jdk.zipfs`, `openj9.sharedclasses`).
-- `bslls-sqlite.jar` предварительно распаковывается командой `java -Djarmode=tools -jar bslls-sqlite.jar extract`, что позволяет OpenJ9 Shared Classes Cache (`-Xshareclasses`) нативно кэшировать классы и AOT-код (старт Tomcat за ~2-3 с).
+Основной способ получения образов - GitHub Container Registry (`ghcr.io`), без лимитов Docker Hub:
+- Анализатор (Semeru 25 OpenJ9 `jlink` + распакованный `bslls-sqlite.jar`): `ghcr.io/tetraren/bslls-sqlite:0.2.30` (или `:latest`)
+- Шлюз `BSLHub` (статический Go-бинарник, ~15 МБ): `ghcr.io/tetraren/bsl-sync-hub:0.4.11` (или `:latest`)
 
-### Сборка образа вручную (multi-stage)
-
-1. Соберите Linux `jlink` (21 модуль с `--strip-debug --no-man-pages --no-header-files --compress=zip-6`) из архива `ibm-semeru-open-jdk_x64_linux_25.0.5.0.tar.gz`.
-2. Соберите минимальный образ:
-```dockerfile
-FROM debian:trixie-slim
-ENV JAVA_HOME=/opt/java/semeru25 \
-    PATH=/opt/java/semeru25/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    LANG=C.UTF-8
-COPY semeru25-jlink-linux /opt/java/semeru25
+```bash
+docker pull ghcr.io/tetraren/bslls-sqlite:0.2.30
+docker pull ghcr.io/tetraren/bsl-sync-hub:0.4.11
 ```
-3. Распакуйте `bslls-sqlite.jar` в read-only каталог хоста (`/opt/bsl/vendor/bslls-sqlite-extracted`) и смонтируйте его в `/opt/bslls-sqlite:ro`.
 
-*(При использовании готовых образов из GHCR / Docker Hub достаточно задать `BSL_JAVA_IMAGE` в `.env`.)*
+### Офлайн-развертывание (архивы из GitHub Releases)
+Для закрытых контуров без доступа к `ghcr.io` в каждом релизе `1c-bsl-mcp-suite` и `BSLHub` приложены готовые `.docker.tar.gz` архивы:
+
+```bash
+docker load -i bslls-sqlite-0.2.30-linux-amd64.docker.tar.gz
+docker load -i bsl-sync-hub-0.4.11-linux-amd64.docker.tar.gz
+```
+
+### Сборка образа вручную (`server/Dockerfile`)
+Вместо полного образа JDK (~616 МБ на диске / 162 МБ сжатый) используется минимальный multi-stage образ [Dockerfile](Dockerfile) на базе **IBM Semeru Runtime Open Edition 25 (Eclipse OpenJ9)** (21 модуль `jlink`, GPLv2+CPE / EPL-2.0) и `debian:trixie-slim` (~90 МБ сжатый) с предварительно распакованным `bslls-sqlite.jar`:
+
+```bash
+# Положите bslls-sqlite.jar рядом с server/Dockerfile и соберите образ
+docker build -t ghcr.io/tetraren/bslls-sqlite:0.2.30 -f server/Dockerfile server
+```
 
 ---
 
@@ -174,7 +179,7 @@ SQLite-кэш (`/hub-cache`) - полностью производный арт�
 
 | Переменная / Ключ | Значение по умолчанию | Назначение |
 |---|---|---|
-| `BSL_JAVA_IMAGE` | `bsl-semeru-jlink:25.0.5.0` | Docker-образ JVM (Semeru 25 OpenJ9 `jlink`) |
+| `BSL_JAVA_IMAGE` | `ghcr.io/tetraren/bslls-sqlite:0.2.30` | Docker-образ анализатора (Semeru 25 OpenJ9 `jlink` + распакованный `bslls-sqlite.jar`) |
 | `BSL_MEM_LIMIT` | `3758096384` (3.5 GiB) | Жесткий лимит cgroup (`mem_limit` и `memswap_limit`) |
 | `BSL_JAVA_HEAP` | `2400m` | Лимит кучи `-Xmx` для JVM |
 | `BSL_CPU_COUNT` | `2` | `-XX:ActiveProcessorCount` (потоки парсера и GC) |

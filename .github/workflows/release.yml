@@ -1,0 +1,127 @@
+name: Build and Release BSL Suite
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  SEMERU_VERSION: '25.0.5.0'
+  JLINK_MODULES: 'java.base,java.compiler,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.prefs,java.scripting,java.security.jgss,java.sql,java.xml,jdk.charsets,jdk.crypto.ec,jdk.jfr,jdk.localedata,jdk.management,jdk.unsupported,jdk.zipfs,openj9.sharedclasses'
+
+jobs:
+  desktop-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: BSLSuite
+
+      - name: Download component binaries from GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $owner = "${{ github.repository_owner }}"
+          $m = (Get-Content BSLSuite\manifest.json -Raw | ConvertFrom-Json).components
+          New-Item -ItemType Directory -Force BSLSyncClient\dist, BSLHub\dist, BSLLSmod\dist, BSLunpack\dist\codec\engine | Out-Null
+
+          gh release download $m.client.version -R "$owner/BSLSyncClient" -p "BSLSyncClient.exe" -D BSLSyncClient\dist --clobber
+          gh release download $m.hub.version -R "$owner/BSLHub" -p "bsl-sync-hub.exe" -D BSLHub\dist --clobber
+          gh release download $m.ls.version -R "$owner/bsl-language-server-sqlite" -p "bslls-sqlite.jar" -D BSLLSmod\dist --clobber
+          gh release download $m.unpack.version -R "$owner/BSLunpack" -p "bslunpack.exe" -D BSLunpack\dist --clobber
+          gh release download -R "$owner/ibcmd-rs" -p "ibcmd-rs.exe" -D BSLunpack\dist\codec\engine --clobber
+
+      - name: Build Semeru 25 OpenJ9 jlink runtime (Windows x64)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/ibmruntimes/semeru25-binaries/releases/download/jdk-$env:SEMERU_VERSION/ibm-semeru-open-jdk_x64_windows_$env:SEMERU_VERSION.zip"
+          Invoke-WebRequest -Uri $url -OutFile semeru-jdk.zip
+          Expand-Archive -Path semeru-jdk.zip -DestinationPath semeru-jdk -Force
+          $jdkRoot = (Get-ChildItem semeru-jdk -Directory | Select-Object -First 1).FullName
+          $jlinkOut = (Join-Path $PWD 'tmp\bslls-toolchain\semeru25-jlink-win')
+          New-Item -ItemType Directory -Force (Split-Path -Parent $jlinkOut) | Out-Null
+          & "$jdkRoot\bin\jlink.exe" `
+            --add-modules $env:JLINK_MODULES `
+            --strip-debug --no-man-pages --no-header-files --compress=zip-6 `
+            --output $jlinkOut
+          if ($LASTEXITCODE -ne 0) { throw "jlink failed ($LASTEXITCODE)" }
+
+      - name: Build AllInOne and Thin packages
+        shell: pwsh
+        run: |
+          .\BSLSuite\scripts\build-desktop.ps1 -Profile All
+
+      - name: Run desktop smoke test
+        shell: pwsh
+        run: |
+          $zip = (Get-ChildItem BSLSuite\dist -Filter 'BSL-Desktop-AllInOne-*.zip' | Select-Object -First 1).FullName
+          .\BSLSuite\scripts\smoke-desktop.ps1 -ZipPath $zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-dist
+          path: |
+            BSLSuite/dist/*.zip
+            BSLSuite/dist/*.sha256
+
+  docker-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download bslls-sqlite.jar from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LS_VER=$(jq -r '.components.ls.version' manifest.json)
+          echo "LS_VER=${LS_VER}" >> "$GITHUB_ENV"
+          gh release download "${LS_VER}" -R "${{ github.repository_owner }}/bsl-language-server-sqlite" -p "bslls-sqlite.jar" -D server --clobber
+
+      - name: Build bslls-sqlite Docker image (Semeru 25 OpenJ9 jlink)
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/bslls-sqlite"
+          SUITE_VER=$(jq -r '.version' manifest.json)
+          echo "SUITE_VER=${SUITE_VER}" >> "$GITHUB_ENV"
+          docker build \
+            --build-arg SEMERU_VERSION="${SEMERU_VERSION}" \
+            -t "${IMAGE}:${LS_VER}" \
+            -t "${IMAGE}:${SUITE_VER}" \
+            -t "${IMAGE}:latest" \
+            -f server/Dockerfile server
+          mkdir -p docker-dist
+          ARCHIVE="docker-dist/bslls-sqlite-${LS_VER}-linux-amd64.docker.tar.gz"
+          docker save "${IMAGE}:${LS_VER}" | gzip -9 > "${ARCHIVE}"
+          (cd docker-dist && sha256sum "bslls-sqlite-${LS_VER}-linux-amd64.docker.tar.gz" > "bslls-sqlite-${LS_VER}-linux-amd64.docker.tar.gz.sha256")
+
+      - name: Push image to GHCR
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/bslls-sqlite"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "${IMAGE}:${LS_VER}"
+          docker push "${IMAGE}:${SUITE_VER}"
+          docker push "${IMAGE}:latest"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docker-dist
+          path: docker-dist/*
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [desktop-windows, docker-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
