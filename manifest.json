@@ -1,32 +1,32 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
-      "ref": "feature/revision-indexing",
-      "version": "0.2.4",
+      "ref": "main",
+      "version": "0.2.5",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "727d4dda466686e8668d39b6ae7d1cd345b446498e35ffbd9202e89b7e6203a8"
+      "expectedSha256": "5bb09eac94430249e300617aa4e39c70a55fbdf36e14e41bfd424a7dadbb80e9"
     },
     "hub": {
       "repoPath": "BSLHub",
-      "ref": "feature/revision-indexing",
-      "version": "0.4.9",
+      "ref": "main",
+      "version": "0.4.11",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": "1ac86705124de7eec7ae5234f0db25dc9710663c02613f25023ae00e20581c76"
+      "expectedSha256": "1cd7e707af05cd4963975735e282b2e1079c98044a44b57d4bc0111fa1706cac"
     },
     "ls": {
       "repoPath": "BSLLSmod",
-      "gitUrl": "https://github.com/tetraren/bsl-language-server-sqllite.git",
-      "ref": "try2",
-      "version": "1.1.0-rc.9-try2.29",
-      "artifact": "BSLLSmod/dist/bsllsmod-1.1.0-rc.9-try2.29.jar",
-      "targetFile": "bsllsmod.jar",
-      "expectedSha256": "b3dd379b79adfeeb133f4458589f9a13d53be3bc504a40601717806a375df234"
+      "gitUrl": "https://github.com/tetraren/bsl-language-server-sqlite.git",
+      "ref": "main",
+      "version": "0.2.30",
+      "artifact": "BSLLSmod/dist/bslls-sqlite.jar",
+      "targetFile": "bslls-sqlite.jar",
+      "expectedSha256": "e2cb9f3bddf3efde40626391f601c4f7790c819eb159fb00a2be8d5a3db7c15d"
     },
     "unpack": {
       "repoPath": "BSLunpack",

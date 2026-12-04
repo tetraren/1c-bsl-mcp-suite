@@ -141,8 +141,8 @@ if ($buildSet.Count -gt 0) {
             if ($LASTEXITCODE -ne 0) { throw 'BSLunpack build failed.' }
         }
         if ($buildSet.Contains('LS')) {
-            Write-Host '=== Building BSLLSmod bootJar ==='
-            if (!$javaHomeDir) { throw 'JDK 25 JAVA_HOME not found for BSLLSmod build.' }
+            Write-Host '=== Building bslls-sqlite bootJar ==='
+            if (!$javaHomeDir) { throw 'JDK 25 JAVA_HOME not found for bslls-sqlite build.' }
             $lsRepo = Resolve-WorkspacePath $c.ls.repoPath
             $savedJava = $env:JAVA_HOME
             $savedGradle = $env:GRADLE_USER_HOME
@@ -154,7 +154,7 @@ if ($buildSet.Count -gt 0) {
                 if ($initScriptPath) { $gradleArgs += @('--init-script', $initScriptPath) }
                 $gradleArgs += 'bootJar'
                 & '.\gradlew.bat' @gradleArgs
-                if ($LASTEXITCODE -ne 0) { throw 'BSLLSmod bootJar failed.' }
+                if ($LASTEXITCODE -ne 0) { throw 'bslls-sqlite bootJar failed.' }
                 $built = Get-ChildItem (Join-Path $lsRepo 'build\libs') -Filter "*$($c.ls.version)*.jar" |
                     Sort-Object Length -Descending | Select-Object -First 1
                 if (!$built) { throw "Built JAR for $($c.ls.version) not found in build/libs." }
@@ -211,7 +211,7 @@ function Build-Bundle([string]$bundleProfile) {
         sha256      = $clientSha
     })
 
-    # 2. Local MCP runtime (Hub + BSLLSmod + JDK) for AllInOne
+    # 2. Local MCP runtime (Hub + bslls-sqlite + Semeru jlink) for AllInOne
     if ($isAllInOne) {
         $hubSrc = Resolve-WorkspacePath $c.hub.artifact
         if (!(Test-Path -LiteralPath $hubSrc)) { throw "Missing hub binary: $hubSrc" }
@@ -236,15 +236,15 @@ function Build-Bundle([string]$bundleProfile) {
         $javaExeDst = Join-Path $javaDst 'bin\java.exe'
 
         $lsSrc = Resolve-WorkspacePath $c.ls.artifact
-        if (!(Test-Path -LiteralPath $lsSrc)) { throw "Missing BSLLSmod JAR: $lsSrc" }
+        if (!(Test-Path -LiteralPath $lsSrc)) { throw "Missing bslls-sqlite JAR: $lsSrc" }
         $lsSourceSha = Get-Sha256Lower $lsSrc
         Verify-ExpectedHash 'ls' $lsSourceSha $c.ls.expectedSha256
         $lsDst = Join-Path $stageRoot $c.ls.targetFile
-        $extractTmp = Join-Path ([IO.Path]::GetTempPath()) ('bsllsmod-extract-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        $extractTmp = Join-Path ([IO.Path]::GetTempPath()) ('bslls-sqlite-extract-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
         [void][IO.Directory]::CreateDirectory($extractTmp)
         try {
             & $javaExeDst -Djarmode=tools -jar $lsSrc extract --destination $extractTmp
-            if ($LASTEXITCODE -ne 0) { throw "Failed to extract BSLLSmod bootJar ($LASTEXITCODE)" }
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract bslls-sqlite bootJar ($LASTEXITCODE)" }
             $extractedJar = Get-ChildItem -LiteralPath $extractTmp -Filter '*.jar' -File | Select-Object -First 1
             if (!$extractedJar) { throw "Extracted thin JAR not found in $extractTmp" }
             Copy-Item -LiteralPath $extractedJar.FullName -Destination $lsDst -Force
@@ -304,6 +304,19 @@ function Build-Bundle([string]$bundleProfile) {
         } else {
             Write-Warning "bslunpack.exe not found at $unpackSrc; skipping CF/CFE unpacker."
         }
+    }
+
+    # 4. Licenses and notices
+    $suiteDir = Split-Path -Parent $PSScriptRoot
+    foreach ($docName in @('LICENSE', 'AUTHORS.md')) {
+        $docSrc = Join-Path $suiteDir $docName
+        if (Test-Path -LiteralPath $docSrc) {
+            Copy-Item -LiteralPath $docSrc -Destination (Join-Path $stageRoot $docName) -Force
+        }
+    }
+    $licenseDirSrc = Join-Path $suiteDir 'license'
+    if (Test-Path -LiteralPath $licenseDirSrc) {
+        Copy-Tree $licenseDirSrc (Join-Path $stageRoot 'license')
     }
 
     $versionsObj = [ordered]@{

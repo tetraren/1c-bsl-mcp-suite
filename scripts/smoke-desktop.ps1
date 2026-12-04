@@ -122,9 +122,9 @@ try {
     $tokenFile = Join-Path $tmpDir 'control.token'
     [IO.File]::WriteAllText($tokenFile, $token, (New-Object System.Text.UTF8Encoding($false)))
 
-    Write-Host '3. Starting bundled BSLLSmod (Java 25) + local BSL Hub'
+    Write-Host '3. Starting bundled bslls-sqlite (Java 25) + local BSL Hub'
     $javaExe = Join-Path $bundleDir 'java\bin\java.exe'
-    $jarFile = Join-Path $bundleDir 'bsllsmod.jar'
+    $jarFile = Join-Path $bundleDir 'bslls-sqlite.jar'
     $hubExe = Join-Path $bundleDir 'bsl-sync-hub.exe'
     $javaOut = Join-Path $logsDir 'java.stdout.log'
     $javaErr = Join-Path $logsDir 'java.stderr.log'
@@ -147,7 +147,7 @@ try {
         [void]$javaArgs.Add('-XX:+IdleTuningGcOnIdle')
         [void]$javaArgs.Add('-XX:+IdleTuningCompactOnIdle')
         [void]$javaArgs.Add('-XX:IdleTuningMinIdleWaitTime=30')
-        [void]$javaArgs.Add("`"-Xshareclasses:name=bsllsmod,cacheDir=$sccDir,nonfatal`"")
+        [void]$javaArgs.Add("`"-Xshareclasses:name=bslls-sqlite,cacheDir=$sccDir,nonfatal`"")
         [void]$javaArgs.Add('-Xscmx160m')
         [void]$javaArgs.Add('-Xscmaxaot48m')
     } else {
@@ -183,7 +183,7 @@ try {
     $psiJava.RedirectStandardOutput = $true
     $psiJava.RedirectStandardError = $true
     $psiJava.CreateNoWindow = $true
-    # Deliberately verify zero BSL_HUB_* env vars are required for BSLLSmod.
+    # Deliberately verify zero BSL_HUB_* env vars are required for bslls-sqlite.
     foreach ($envKey in @('BSL_HUB_EXTERNAL_ROOTS', 'BSL_HUB_WORKSPACE_ROOT', 'BSL_HUB_CACHE_ROOT', 'BSL_HUB_CONTROL_TOKEN_FILE')) {
         if ($psiJava.EnvironmentVariables.ContainsKey($envKey)) {
             $psiJava.EnvironmentVariables.Remove($envKey)
@@ -208,7 +208,7 @@ try {
             }
         }
     }
-    if (!$javaPort) { throw 'Timed out waiting for BSLLSmod HTTP port' }
+    if (!$javaPort) { throw 'Timed out waiting for bslls-sqlite HTTP port' }
 
     # Drain stdout/stderr asynchronously and flush full log on exit.
     $javaOutTask = $javaProc.StandardOutput.ReadToEndAsync()
@@ -258,7 +258,7 @@ try {
         $hErr = if ($hubErrTask.IsCompleted) { $hubErrTask.Result } else { '' }
         throw "Local BSL Hub did not become healthy. Last error: $lastHealthErr`nHub exited=$($hubProc.HasExited)`nOUT: $hOut`nERR: $hErr"
     }
-    Write-Host "   Runtime healthy: Hub=$($health.hubVersion) BSLLSmod=$($health.analyzerVersion) MCP=$hubBase/mcp"
+    Write-Host "   Runtime healthy: Hub=$($health.hubVersion) bslls-sqlite=$($health.analyzerVersion) MCP=$hubBase/mcp"
 
     Write-Host '4. Registering project (in-place) and waiting for cold indexing + telemetry'
     # Client resolves Windows junctions (e.g. C:\dev.vibe -> C:\dev\#vibe) before PutProject.
@@ -568,7 +568,7 @@ try {
             } else {
                 $perfLines = ($fullJavaOut -split "`r?`n") | Where-Object { $_ -match 'Persistent index|Fast-restored|Reused previous|Hub index|populate|metadata|scan|finalize|External|Opened managed|snapshot|seal|checkpoint|elapsed|ms\b' }
                 if ($perfLines) {
-                    Write-Host '--- BSLLSmod key log lines ---'
+                    Write-Host '--- bslls-sqlite key log lines ---'
                     $perfLines | Select-Object -Last 25 | ForEach-Object { Write-Host "   $_" }
                 }
             }

@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1120" height="560" rx="14" fill="#f8fafc"/>
+  <rect x="1" y="1" width="1118" height="558" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="32" y="40" font-size="20" font-weight="700" fill="#0f172a">Топология серверного режима 1c-bsl-mcp-suite</text>
+  <text x="32" y="62" font-size="13" fill="#475569">Общий Docker / Kubernetes стек с OAuth 2.0, изоляцией по пользователям и SQLite-кэшем</text>
+
+  <!-- Zone 1: Client workstations -->
+  <rect x="28" y="88" width="248" height="440" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="46" y="114" font-size="12" font-weight="700" fill="#475569" letter-spacing="0.5">РАБОЧИЕ МЕСТА</text>
+
+  <!-- AI Agents card -->
+  <rect x="46" y="132" width="212" height="142" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="62" y="158" font-size="15" font-weight="700" fill="#1e3a8a">ИИ-агенты</text>
+  <text x="62" y="180" font-size="12.5" fill="#1e40af">Claude Code, Codex,</text>
+  <text x="62" y="198" font-size="12.5" fill="#1e40af">Cursor, Antigravity, ChatGPT</text>
+  <rect x="62" y="214" width="180" height="44" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="72" y="233" font-size="11.5" font-weight="600" fill="#2563eb">Streamable HTTP MCP</text>
+  <text x="72" y="249" font-size="11" fill="#475569">Bearer OAuth / PKCE</text>
+
+  <!-- BSLSyncClient card -->
+  <rect x="46" y="294" width="212" height="148" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.2"/>
+  <text x="62" y="320" font-size="15" font-weight="700" fill="#134e4a">BSL Sync Client (Thin)</text>
+  <text x="62" y="342" font-size="12" fill="#115e59">Подписка на ФС (Windows)</text>
+  <text x="62" y="360" font-size="12" fill="#115e59">EDT / XML / CF / CFE (bslunpack)</text>
+  <rect x="62" y="376" width="180" height="50" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="72" y="395" font-size="11.5" font-weight="600" fill="#0d9488">Дельта-синхронизация</text>
+  <text x="72" y="412" font-size="11" fill="#475569">Только измененные файлы</text>
+
+  <!-- Zero-hook badge -->
+  <rect x="46" y="458" width="212" height="52" rx="8" fill="#fefce8" stroke="#fde047"/>
+  <text x="60" y="480" font-size="12" font-weight="700" fill="#854d0e">Без хуков и событий агента</text>
+  <text x="60" y="497" font-size="11" fill="#713f12">Индекс обновляется сам по ФС</text>
+
+  <!-- Zone 2: Edge / Auth -->
+  <rect x="336" y="88" width="206" height="440" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="354" y="114" font-size="12" font-weight="700" fill="#475569" letter-spacing="0.5">ВХОД И АВТОРИЗАЦИЯ</text>
+
+  <!-- Reverse Proxy -->
+  <rect x="354" y="132" width="170" height="162" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="370" y="158" font-size="15" font-weight="700" fill="#0f172a">Nginx / Caddy</text>
+  <text x="370" y="178" font-size="12" fill="#475569">HTTPS (TLS) :443</text>
+  <rect x="370" y="192" width="138" height="24" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="380" y="208" font-size="11.5" font-weight="600" fill="#1d4ed8">/bsl/mcp</text>
+  <rect x="370" y="222" width="138" height="24" rx="5" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="380" y="238" font-size="11.5" font-weight="600" fill="#0f766e">/sync</text>
+  <rect x="370" y="252" width="138" height="24" rx="5" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="380" y="268" font-size="11.5" font-weight="600" fill="#b45309">/bsl/auth (OIDC)</text>
+
+  <!-- Casdoor / External OIDC -->
+  <rect x="354" y="330" width="170" height="178" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="370" y="356" font-size="15" font-weight="700" fill="#92400e">OAuth 2.0 / OIDC</text>
+  <text x="370" y="378" font-size="12" font-weight="600" fill="#b45309">Casdoor (в комплекте)</text>
+  <text x="370" y="396" font-size="11.5" fill="#78350f">или внешний IdP</text>
+  <text x="370" y="414" font-size="11.5" fill="#78350f">(Keycloak, Corp OIDC)</text>
+  <rect x="370" y="430" width="138" height="62" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="380" y="449" font-size="11" fill="#78350f">- PKCE + JWT / JWKS</text>
+  <text x="380" y="466" font-size="11" fill="#78350f">- bsl:read, sync:write</text>
+  <text x="380" y="483" font-size="11" fill="#78350f">- init_data.json</text>
+
+  <!-- Zone 3: Internal Docker / K8s Network -->
+  <rect x="602" y="88" width="490" height="440" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="6 4" filter="url(#shadow)"/>
+  <text x="620" y="114" font-size="12" font-weight="700" fill="#4338ca" letter-spacing="0.5">ВНУТРЕННЯЯ СЕТЬ DOCKER / KUBERNETES (INTERNAL)</text>
+
+  <!-- BSLHub -->
+  <rect x="620" y="132" width="210" height="224" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.4"/>
+  <text x="636" y="158" font-size="16" font-weight="700" fill="#312e81">BSLHub (Go)</text>
+  <text x="636" y="178" font-size="11.5" fill="#4338ca">read_only, non-root, 96 MiB</text>
+  <rect x="636" y="192" width="178" height="148" rx="7" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="646" y="213" font-size="11.5" fill="#1e1b4b">- Проверка JWT и owner UUID</text>
+  <text x="646" y="233" font-size="11.5" fill="#1e1b4b">- Изоляция /workspaces/owner</text>
+  <text x="646" y="253" font-size="11.5" fill="#1e1b4b">- Очередь публикаций Sync</text>
+  <text x="646" y="273" font-size="11.5" fill="#1e1b4b">- Бюджет памяти + LRU evict</text>
+  <text x="646" y="293" font-size="11.5" fill="#1e1b4b">- Автоподъем wakeEvicted</text>
+  <text x="646" y="313" font-size="11.5" fill="#1e1b4b">- Прокси MCP + /_hub/v1</text>
+  <text x="646" y="331" font-size="11" fill="#6366f1">127.0.0.1:18550</text>
+
+  <!-- bslls-sqlite -->
+  <rect x="862" y="132" width="212" height="224" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.4"/>
+  <text x="878" y="158" font-size="16" font-weight="700" fill="#064e3b">bslls-sqlite</text>
+  <text x="878" y="178" font-size="11.5" fill="#047857">Semeru 25 OpenJ9 jlink (~90 MB)</text>
+  <rect x="878" y="192" width="180" height="148" rx="7" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="888" y="213" font-size="11.5" fill="#064e3b">- read_only, swap=0, 3.5 GiB</text>
+  <text x="888" y="233" font-size="11.5" fill="#064e3b">- 12 MCP инструментов BSL</text>
+  <text x="888" y="253" font-size="11.5" fill="#064e3b">- SQLite-кэш + WAL-дельты</text>
+  <text x="888" y="273" font-size="11.5" fill="#064e3b">- fast-restore ERP: ~0.5-1 с</text>
+  <text x="888" y="293" font-size="11.5" fill="#064e3b">- IdleTuning возврат RAM</text>
+  <text x="888" y="313" font-size="11.5" fill="#064e3b">- bsl-budget.jar метрики</text>
+  <text x="888" y="331" font-size="11" fill="#059669">internal :8080 (без выхода вовне)</text>
+
+  <!-- Storage row -->
+  <rect x="620" y="392" width="144" height="118" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="632" y="416" font-size="13" font-weight="700" fill="#1e293b">Workspaces</text>
+  <text x="632" y="436" font-size="11" fill="#475569">/workspaces/</text>
+  <text x="632" y="452" font-size="11" fill="#475569">&lt;owner&gt;/&lt;project&gt;</text>
+  <text x="632" y="474" font-size="11" fill="#0f766e">Hub: RW</text>
+  <text x="632" y="492" font-size="11" fill="#334155">bsl: Read-Only</text>
+
+  <rect x="776" y="392" width="160" height="118" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="788" y="416" font-size="13" font-weight="700" fill="#1e293b">SQLite Cache</text>
+  <text x="788" y="436" font-size="11" fill="#475569">/hub-cache</text>
+  <text x="788" y="456" font-size="11" fill="#0f766e">PVC (fast-restore)</text>
+  <text x="788" y="474" font-size="11" fill="#475569">или emptyDir в K8s</text>
+  <text x="788" y="492" font-size="10.5" fill="#64748b">(перестраивается сам)</text>
+
+  <rect x="948" y="392" width="126" height="118" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="960" y="416" font-size="13" font-weight="700" fill="#1e293b">OpenJ9 SCC</text>
+  <text x="960" y="436" font-size="11" fill="#475569">/run/bsl-scc</text>
+  <text x="960" y="456" font-size="11" fill="#475569">AOT + классы</text>
+  <text x="960" y="474" font-size="11" fill="#0f766e">Старт ~3 с</text>
+  <text x="960" y="492" font-size="10.5" fill="#64748b">~160 MiB</text>
+
+  <!-- Arrows -->
+  <!-- Agents -> Nginx -->
+  <path d="M 258 202 L 352 202" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="278" y="194" font-size="11" font-weight="600" fill="#2563eb">HTTPS</text>
+
+  <!-- SyncClient -> Nginx -->
+  <path d="M 258 360 L 306 360 L 306 234 L 352 234" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+  <text x="266" y="352" font-size="11" font-weight="600" fill="#0d9488">/sync</text>
+
+  <!-- Nginx <-> Casdoor -->
+  <path d="M 439 294 L 439 328" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)" marker-start="url(#arrow-amber)"/>
+
+  <!-- Nginx -> BSLHub -->
+  <path d="M 524 214 L 618 214" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="536" y="205" font-size="11" font-weight="600" fill="#1e40af">MCP + Sync</text>
+
+  <!-- Casdoor -> BSLHub (JWKS / Directory) -->
+  <path d="M 524 388 L 570 388 L 570 286 L 618 286" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-amber)"/>
+  <text x="530" y="380" font-size="10.5" fill="#b45309">JWKS</text>
+
+  <!-- BSLHub <-> bslls-sqlite -->
+  <path d="M 830 228 L 860 228" fill="none" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <path d="M 860 256 L 830 256" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <!-- Hub -> Workspaces -->
+  <path d="M 692 356 L 692 390" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- bsl -> Workspaces (RO) -->
+  <path d="M 896 356 L 896 374 L 728 374 L 728 390" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrow-slate)"/>
+
+  <!-- bsl -> SQLite Cache -->
+  <path d="M 936 356 L 936 374 L 856 374 L 856 390" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+
+  <!-- bsl -> SCC -->
+  <path d="M 1010 356 L 1010 390" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+</svg>

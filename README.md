@@ -1,61 +1,121 @@
-# BSLSuite — сборка и упаковка комплектов BSL MCP
+# 1c-bsl-mcp-suite (BSL Suite)
 
-Репозиторий-оркестратор для воспроизводимой сборки Windows-комплектов и серверной конфигурации из четырёх базовых репозиториев:
+Готовый комплект "поставил и работает" для подключения контекста конфигураций 1С:Предприятие (BSL, EDT, XML, CF, CFE) к ИИ-агентам по протоколу MCP (Model Context Protocol).
 
-- `BSLSyncClient` — Windows GUI-клиент (`BSLSyncClient.exe`)
-- `BSLHub` — локальный и серверный MCP/Sync шлюз (`bsl-sync-hub.exe` / Docker)
-- `BSLLSmod` — анализатор 1С/BSL с SQLite-индексом (`bsllsmod.jar`)
-- `BSLunpack` — распаковщик/сборщик CF/CFE (`bslunpack.exe` + `codec/`)
+[![Windows x64](https://img.shields.io/badge/Desktop-Windows%20x64-0078d4)](#быстрый-старт-desktop-all-in-one)
+[![Linux Docker](https://img.shields.io/badge/Server-Docker%20%2F%20Kubernetes-2496ed)](server/README.md)
+[![Runtime](https://img.shields.io/badge/JVM-Semeru%2025%20OpenJ9%20jlink-059669)](#состав-комплекта)
+[![License](https://img.shields.io/badge/License-LGPL--3.0%20%2F%20GPLv2%2BCPE-slate)](#лицензии-и-благодарности)
 
-## Профили сборки Windows
+---
 
-| Профиль | Состав | Назначение |
-| --- | --- | --- |
-| **`AllInOne`** | `BSLSyncClient.exe` + `bsl-sync-hub.exe` + `bsllsmod.jar` + `java/` (JDK 25) + `bslunpack.exe` + `codec/` + `versions.json` | Полностью автономный локальный MCP (`inplace`) + опциональный серверный режим |
-| **`Thin`** | `BSLSyncClient.exe` (+ `bslunpack.exe` и `codec/` по умолчанию) + `versions.json` | Лёгкий клиент только для работы с удалённым сервером BSL Hub |
+## Ключевые особенности
 
-## Команды
+- **Без настройки хуков и событий агента** - фоновый монитор сам подписан на файловую систему и обновляет индекс за 0.2-1 с при правках файлов. Достаточно один раз прописать URL MCP-сервера в агенте.
+- **Мгновенный старт больших конфигураций** - персистентный SQLite-кэш и O(1) инкрементальные WAL-дельты восстанавливают полную 1С:ERP (~25 800 модулей) за **0.6-1.0 с** без повторного разбора.
+- **Все форматы 1С из коробки** - проекты EDT, выгрузки Конфигуратора в XML, а также прямой импорт и инкрементальное обновление из бинарных файлов `.cf` и `.cfe` (встроенный `bslunpack` + `ibcmd-rs`).
+- **Не требует установки Java** - в архив All-in-One включен минимальный `jlink`-рантайм на базе Eclipse Semeru 25 Open Edition (OpenJ9, GPLv2+CPE), который потребляет на ~40% меньше RAM и возвращает память ОС в простое.
+- **12 MCP-инструментов для кода 1С** - поиск символов, переходы к определениям, поиск ссылок, иерархия вызовов, вывод типов, текст методов и метаданные конфигурации.
 
-### 1. Быстрая переупаковка из готовых артефактов (без пересборки исходников)
+![BSL Sync Client - локальный и серверный MCP](docs/images/desktop-client.png)
 
-```powershell
-.\scripts\build-desktop.ps1 -Profile All
+---
+
+## Быстрый старт (Desktop All-in-One)
+
+1. Скачайте архив `BSL-Desktop-AllInOne-<version>-windows-x64.zip` из раздела **Releases** и распакуйте в любую папку (работает без прав администратора, поддерживает пробелы и кириллицу в путях).
+2. Запустите `BSLSyncClient.exe`, нажмите **"Добавить"** и выберите папку выгрузки (EDT/XML) или файл `.cf` / `.cfe`.
+3. Нажмите **"Копировать URL"** (`http://127.0.0.1:39500/mcp`) и добавьте его в вашего ИИ-агента.
+
+### Подключение к ИИ-агентам
+
+**Codex CLI (`~/.codex/config.toml`):**
+```toml
+[mcp_servers.bsl]
+url = "http://127.0.0.1:39500/mcp"
 ```
 
-### 2. Выборочная пересборка одного или нескольких компонентов + упаковка
-
-Например, после правки только `BSLSyncClient`:
-
-```powershell
-.\scripts\build-desktop.ps1 -Profile All -Build Client
+**Claude Code:**
+```bash
+claude mcp add --transport http bsl http://127.0.0.1:39500/mcp
 ```
 
-После правки клиента и Hub:
+**Cursor (`.cursor/mcp.json`) / Antigravity (`mcp_config.json`):**
+```json
+{
+  "mcpServers": {
+    "bsl": {
+      "serverUrl": "http://127.0.0.1:39500/mcp"
+    }
+  }
+}
+```
+*(В зависимости от версии клиента ключ поля URL может называться `"url"` или `"serverUrl"`.)*
+
+### Требования (Desktop)
+- Windows 10/11 x64.
+- RAM: от 4 ГБ для небольших конфигураций; от 8-16 ГБ для одновременной работы с полной 1С:ERP (~25 800 модулей). Лимит кучи и число потоков подбираются автоматически.
+
+---
+
+## Нужен командный сервер (Docker / Kubernetes + OAuth)?
+
+Для общей работы команды, удаленного доступа по HTTPS (в том числе из облачных агентов и ChatGPT) и централизованного хранения индексов предусмотрен серверный режим с OAuth 2.0 (комплектный Casdoor или внешний корпоративный IdP), изоляцией проектов по пользователям и контролем памяти.
+
+![Топология серверного режима 1c-bsl-mcp-suite](docs/images/server-topology.svg)
+
+Подробная инструкция по развертыванию, Docker Compose, Kubernetes (`emptyDir` vs `PVC`), настройке OAuth/Casdoor и расчету памяти: **[server/README.md](server/README.md)**.
+
+Для подключения к серверному режиму используется облегченный клиент `BSL-Client-Thin-<version>-windows-x64.zip` (~34 МБ, без встроенной Java и локального анализатора).
+
+---
+
+## Состав комплекта и экосистема
+
+Точные версии, ветки и контрольные суммы SHA-256 всех компонентов зафиксированы в [manifest.json](manifest.json).
+
+| Компонент | Роль | Репозиторий |
+|---|---|---|
+| **1c-bsl-mcp-suite** | Сборка Desktop All-in-One / Thin и серверный Docker-стек | этот репозиторий |
+| **bsl-language-server-sqlite** | Форк BSL Language Server с SQLite-кэшем, WAL-дельтами и MCP (`bslls-sqlite.jar`) | [bsl-language-server-sqlite](https://github.com/tetraren/bsl-language-server-sqlite) |
+| **BSLHub** | Go-шлюз: OAuth 2.0, Sync API, бюджет памяти, управление анализатором | [BSLHub](https://github.com/tetraren/BSLHub) |
+| **BSLSyncClient** | Windows GUI-клиент: мониторинг ФС, локальный MCP и синхронизация с сервером | [BSLSyncClient](https://github.com/tetraren/BSLSyncClient) |
+| **BSLunpack** | Распаковщик и кэширующий инкрементальный импортер `.cf` / `.cfe` | [BSLunpack](https://github.com/tetraren/BSLunpack) |
+| **ibcmd-rs** | Форк Rust-декодера контейнеров 1С (потоковый режим и старые форматы CF) | [ibcmd-rs](https://github.com/tetraren/ibcmd-rs) |
+
+---
+
+## Как собрать самому
+
+Из корня рабочего пространства, где рядом расположены репозитории компонентов:
 
 ```powershell
-.\scripts\build-desktop.ps1 -Profile All -Build Client,Hub
+# Собрать оба Windows-архива (AllInOne и Thin) с проверкой SHA-256 по manifest.json
+.\BSLSuite\scripts\build-desktop.ps1 -Profile All -VerifyExpectedSha
+
+# Пересобрать клиент/хаб перед упаковкой
+.\BSLSuite\scripts\build-desktop.ps1 -Profile All -Build Client,Hub -VerifyExpectedSha
+
+# Прогнать сквозной smoke-тест собранного AllInOne-архива
+.\BSLSuite\scripts\smoke-desktop.ps1 -ZipPath .\BSLSuite\dist\BSL-Desktop-AllInOne-0.2.5-windows-x64.zip
 ```
 
-Полная пересборка всех четырёх компонентов с нуля:
+Основные ключи `scripts/build-desktop.ps1`:
+- `-Profile AllInOne | Thin | All` - какой комплект собирать.
+- `-Build None | Client | Hub | LS | Unpack | All` - какие компоненты пересобрать перед упаковкой.
+- `-VerifyExpectedSha` - строгая сверка SHA-256 артефактов с `manifest.json`.
+- `-JdkSource <dir>` - путь к `jlink`-образу Java 25 (по умолчанию берется из `manifest.json`).
+- `-SkipZip` / `-KeepStage` - оставить распакованный stage-каталог для отладки.
 
-```powershell
-.\scripts\build-desktop.ps1 -Profile All -Build All
-```
+---
 
-Строгая проверка контрольных сумм по `manifest.json` (для релизного CI/CD):
+## Лицензии и благодарности
 
-```powershell
-.\scripts\build-desktop.ps1 -Profile All -VerifyExpectedSha
-```
+Проект построен на открытых решениях сообщества 1С и JVM. Огромная благодарность авторам и мейнтейнерам:
+- **[1c-syntax/bsl-language-server](https://github.com/1c-syntax/bsl-language-server)** (GNU LGPL v3.0) - фундамент парсера, диагностики и LSP/MCP для BSL.
+- **[ibcmd-rs](https://github.com/khorevaa/ibcmd-rs)** - быстрая Rust-реализация чтения контейнеров и форматов 1С.
+- **Saby / v8unpack** - исследования бинарного формата контейнеров `.cf` / `.cfe`.
+- **Eclipse Semeru / OpenJ9** (GPLv2+CPE / EPL-2.0 с Secondary License GPLv2+CPE) - экономичная открытая JVM.
+- **Casdoor** (Apache-2.0) - готовый OAuth 2.0 / OIDC провайдер для серверного режима.
 
-### 3. Сквозная проверка All-in-One (`smoke-desktop.ps1`)
-
-Распаковывает собранный ZIP в путь с пробелами и кириллицей, проверяет SHA-256 всех файлов по `versions.json`, запускает комплектные `java` + `bsllsmod.jar` + `bsl-sync-hub.exe`, регистрирует проект, проверяет телеметрию индексации, MCP `list_workspace_folders`, `document_symbols` (включая регистр буквы диска), дельта-обновление после правки файла и чистое отключение:
-
-```powershell
-.\scripts\smoke-desktop.ps1 -ZipPath .\dist\BSL-Desktop-AllInOne-0.2.3-windows-x64.zip -SampleProject ..\examples\TestBSL
-```
-
-## Серверная конфигурация
-
-Эталонный `compose.yaml` для Linux Docker находится в [`server/compose.yaml`](server/compose.yaml). Подробные системные требования и формулы памяти/CPU — в [`server/REQUIREMENTS.md`](server/REQUIREMENTS.md).
+Тексты лицензий и уведомления по сторонним компонентам находятся в каталоге `license/`.
