@@ -1,6 +1,6 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "platform": "windows-amd64",
   "components": {
     "client": {
@@ -14,7 +14,7 @@
     "hub": {
       "repoPath": "BSLHub",
       "ref": "main",
-      "version": "0.4.11",
+      "version": "0.4.12",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
       "expectedSha256": "526f3e298b6b7cb606ed8f0f539786dd2081e4f3fbd5120a85cc6c4ce9ef035d"

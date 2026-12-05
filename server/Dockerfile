@@ -19,6 +19,14 @@ RUN curl -fsSL "${SEMERU_URL}" -o semeru-jdk.tar.gz \
         --output /opt/java/semeru25 \
     && chmod -R a+rX /opt/java/semeru25
 
+COPY BudgetAgent.java /work/BudgetAgent.java
+RUN mkdir -p /work/budget-build \
+    && /work/jdk/bin/javac --release 25 -d /work/budget-build /work/BudgetAgent.java \
+    && printf 'Manifest-Version: 1.0\nPremain-Class: BudgetAgent\n' > /work/budget-build/MANIFEST.MF \
+    && /work/jdk/bin/jar cfm /opt/bsl-budget.jar /work/budget-build/MANIFEST.MF -C /work/budget-build BudgetAgent.class \
+    && chmod 0444 /opt/bsl-budget.jar \
+    && rm -rf /work/budget-build /work/BudgetAgent.java
+
 COPY bslls-sqlite.jar /work/bslls-sqlite.jar
 RUN mkdir -p /opt/bslls-sqlite \
     && /opt/java/semeru25/bin/java -Djarmode=tools -jar /work/bslls-sqlite.jar extract --destination /opt/bslls-sqlite \
@@ -32,6 +40,7 @@ ENV JAVA_HOME=/opt/java/semeru25 \
     LANG=C.UTF-8
 
 COPY --from=builder /opt/java/semeru25 /opt/java/semeru25
+COPY --from=builder /opt/bsl-budget.jar /opt/bsl-budget.jar
 COPY --from=builder /opt/bslls-sqlite /opt/bslls-sqlite
 
 USER 65532:65532

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.6] - 2026-12-05
+- В `server/compose.yaml` добавлен комплектный сервис `casdoor` (`casbin/casdoor:v4.29.0`, SQLite, `service_healthy` для `hub`) — полноценный 3-контейнерный стек all-in-one из коробки.
+- В `server/Dockerfile` встроен агент метрик памяти `/opt/bsl-budget.jar` (собирается из `server/BudgetAgent.java`), убрана зависимость на внешний хостовый JAR.
+- Добавлены `server/init.sh` (однокомандная инициализация каталогов, прав, токена и `.env` на чистом Linux-сервере) и `server/.env.example`, обновлен `server/README.md`.
+- Обновлена ссылка на `bsl-sync-hub:0.4.12` (корректная `hub_version` в `/bsl/sync`).
+
 ## [0.2.5] - 2026-12-04
 - Артефакт анализатора переименован в `bslls-sqlite.jar`, обновлены `manifest.json`, скрипты сборки/тестов и серверные шаблоны.
 - Добавлены лицензия GNU LGPL v3.0 (`LICENSE`), `AUTHORS.md`, `license/THIRD-PARTY-NOTICES.md` и автоматическое включение лицензий в ZIP-архивы.

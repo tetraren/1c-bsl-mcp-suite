@@ -13,12 +13,38 @@ x-defaults:
       max-file: '2'
 
 services:
+  # Built-in OAuth 2.0 / OIDC provider (SQLite).
+  # If you already have an external corporate OIDC/Keycloak provider,
+  # remove this service (and "casdoor:" from hub.depends_on) and set
+  # ISSUER / JWKS / USERINFO in .env.
+  casdoor:
+    restart: unless-stopped
+    security_opt: *security_opt
+    cap_drop: *cap_drop
+    logging: *logging
+    image: ${BSL_CASDOOR_IMAGE:-casbin/casdoor:v4.29.0}
+    mem_limit: ${BSL_CASDOOR_MEM_LIMIT:-512m}
+    environment:
+      RUNNING_IN_DOCKER: 'true'
+      driverName: sqlite
+      dataSourceName: file:/data/casdoor.db?cache=shared
+      origin: ${BSL_CASDOOR_ORIGIN:-${BSL_ORIGIN}/bsl/auth}
+      originFrontend: ${BSL_CASDOOR_ORIGIN:-${BSL_ORIGIN}/bsl/auth}
+    volumes:
+      - ${BSL_CASDOOR_DATA_DIR:-${BSL_DATA_ROOT:-/opt/bsl}/casdoor/data}:/data
+      # Optional: auto-bootstrap org, OAuth apps and initial user on a clean DB
+      # - ${BSL_CASDOOR_INIT_DATA:-${BSL_DATA_ROOT:-/opt/bsl}/casdoor/init_data.json}:/init_data.json:ro
+    ports:
+      - 127.0.0.1:${BSL_CASDOOR_PORT:-18551}:8000
+    networks:
+      - auth
+
   bsl:
     restart: unless-stopped
     security_opt: *security_opt
     cap_drop: *cap_drop
     logging: *logging
-    image: ${BSL_JAVA_IMAGE:-ghcr.io/tetraren/bslls-sqlite:0.2.30}
+    image: ${BSL_JAVA_IMAGE:-ghcr.io/tetraren/bslls-sqlite:0.2.6}
     user: "65532:65532"
     read_only: true
     mem_limit: ${BSL_MEM_LIMIT:-3758096384}
@@ -36,25 +62,24 @@ services:
       _JAVA_OPTIONS: -Xms128m -Xmx${BSL_JAVA_HEAP:-2400m} -XX:+IdleTuningGcOnIdle -XX:+IdleTuningCompactOnIdle -XX:IdleTuningMinIdleWaitTime=30 -Xshareclasses:name=bslls-sqlite,cacheDir=/run/bsl-scc,nonfatal -Xscmx160m -Xscmaxaot48m
     volumes:
       - ${BSL_DATA_ROOT:-/opt/bsl}/workspaces:/workspaces:ro
-      - ${BSL_DATA_ROOT:-/opt/bsl}/analyzer-budget/bsl-budget.jar:/opt/bsl-budget.jar:ro
-      - ${BSL_DATA_ROOT:-/opt/bsl}/analyzer-budget/metrics:/run/bsl-budget:rw
+      - ${BSL_BUDGET_METRICS_DIR:-${BSL_DATA_ROOT:-/opt/bsl}/budget-metrics}:/run/bsl-budget:rw
       # Optional: override bundled /opt/bslls-sqlite with a local extracted directory
       # - ${BSL_LS_DIR}:/opt/bslls-sqlite:ro
       - type: bind
-        source: ${BSL_SCC_DIR:-/opt/bsl/prototype/scc-semeru25}
+        source: ${BSL_SCC_DIR:-${BSL_DATA_ROOT:-/opt/bsl}/scc}
         target: /run/bsl-scc
         read_only: false
         bind:
           create_host_path: false
       - type: bind
-        source: ${BSL_CACHE_DIR:-/opt/bsl/prototype/cache-main-try2.26}
+        source: ${BSL_CACHE_DIR:-${BSL_DATA_ROOT:-/opt/bsl}/cache}
         target: /hub-cache
         read_only: false
         bind:
           create_host_path: false
       - &control_token
         type: bind
-        source: ${BSL_CONTROL_TOKEN:-/opt/bsl/prototype/private/control-token}
+        source: ${BSL_CONTROL_TOKEN:-${BSL_DATA_ROOT:-/opt/bsl}/private/control-token}
         target: /run/bsl-hub-control-token
         read_only: true
         bind:
@@ -82,38 +107,41 @@ services:
     security_opt: *security_opt
     cap_drop: *cap_drop
     logging: *logging
-    image: ${BSL_HUB_IMAGE:-ghcr.io/tetraren/bsl-sync-hub:0.4.11}
+    image: ${BSL_HUB_IMAGE:-ghcr.io/tetraren/bsl-sync-hub:0.4.12}
     user: "65532:65532"
     read_only: true
     mem_limit: 96m
     depends_on:
-      - bsl
+      bsl:
+        condition: service_started
+      casdoor:
+        condition: service_healthy
     environment:
-      RESOURCE: ${BSL_ORIGIN}/bsl/mcp
-      ISSUER: ${BSL_ORIGIN}/bsl/auth/orgs/bsl
-      JWKS: http://casdoor:8000/.well-known/jwks
-      USERINFO: http://casdoor:8000/api/userinfo
+      RESOURCE: ${RESOURCE:-${BSL_ORIGIN}/bsl/mcp}
+      ISSUER: ${ISSUER:-${BSL_ORIGIN}/bsl/auth/orgs/bsl}
+      JWKS: ${JWKS:-http://casdoor:8000/.well-known/jwks}
+      USERINFO: ${USERINFO:-http://casdoor:8000/api/userinfo}
       BSL_ENDPOINT: http://bsl:8080/mcp
-      CASDOOR_DIRECTORY_API: http://casdoor:8000/api
+      CASDOOR_DIRECTORY_API: ${CASDOOR_DIRECTORY_API:-http://casdoor:8000/api}
       WORKSPACE_ROOT: /workspaces
       SYNC_CLIENT_ID: ${BSL_SYNC_CLIENT_ID}
-      SYNC_RESOURCE: ${BSL_ORIGIN}/bsl/sync
+      SYNC_RESOURCE: ${SYNC_RESOURCE:-${BSL_ORIGIN}/bsl/sync}
       SYNC_STATE_ROOT: /sync-state
       BSL_MEMORY_SAMPLE: /run/bsl-budget/sample.json
-      BSL_ENDPOINT_OWNER: ${BSL_ENDPOINT_OWNER}
+      BSL_ENDPOINT_OWNER: ${BSL_ENDPOINT_OWNER:-}
       BSL_ALTERNATIVES: '[]'
       BSL_HUB_CONTROL_URL: http://bsl:8080/_hub/v1
       BSL_HUB_CONTROL_TOKEN_FILE: /run/bsl-hub-control-token
       BSL_HUB_EXCLUSIVE_SYNC_ROOT: '1'
     volumes:
-      - ./private/directory.json:/run/bsl-directory.json:ro
+      - ${BSL_DIRECTORY_JSON:-${BSL_DATA_ROOT:-/opt/bsl}/private/directory.json}:/run/bsl-directory.json:ro
       - ${BSL_DATA_ROOT:-/opt/bsl}/workspaces:/workspaces
       - type: bind
-        source: ${BSL_SYNC_STATE_DIR:-/opt/bsl/hub/data/sync}
+        source: ${BSL_SYNC_STATE_DIR:-${BSL_DATA_ROOT:-/opt/bsl}/sync}
         target: /sync-state
         bind:
           create_host_path: false
-      - ${BSL_DATA_ROOT:-/opt/bsl}/analyzer-budget/metrics:/run/bsl-budget:ro
+      - ${BSL_BUDGET_METRICS_DIR:-${BSL_DATA_ROOT:-/opt/bsl}/budget-metrics}:/run/bsl-budget:ro
       - *control_token
     ports:
       - 127.0.0.1:${BSL_HUB_PORT:-18550}:8080
@@ -124,6 +152,4 @@ services:
 networks:
   analysis:
     internal: true
-  auth:
-    name: casdoor-auth
-    external: true
+  auth: {}

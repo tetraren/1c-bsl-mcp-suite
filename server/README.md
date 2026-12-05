@@ -55,12 +55,12 @@
 ## 3. Docker-образы (`ghcr.io` и офлайн-архивы)
 
 Основной способ получения образов - GitHub Container Registry (`ghcr.io`), без лимитов Docker Hub:
-- Анализатор (Semeru 25 OpenJ9 `jlink` + распакованный `bslls-sqlite.jar`): `ghcr.io/tetraren/bslls-sqlite:0.2.30` (или `:latest`)
-- Шлюз `BSLHub` (статический Go-бинарник, ~15 МБ): `ghcr.io/tetraren/bsl-sync-hub:0.4.11` (или `:latest`)
+- Анализатор (Semeru 25 OpenJ9 `jlink` + распакованный `bslls-sqlite.jar` + `bsl-budget.jar`): `ghcr.io/tetraren/bslls-sqlite:0.2.6` (или `:latest`)
+- Шлюз `BSLHub` (статический Go-бинарник, ~15 МБ): `ghcr.io/tetraren/bsl-sync-hub:0.4.12` (или `:latest`)
 
 ```bash
-docker pull ghcr.io/tetraren/bslls-sqlite:0.2.30
-docker pull ghcr.io/tetraren/bsl-sync-hub:0.4.11
+docker pull ghcr.io/tetraren/bslls-sqlite:0.2.6
+docker pull ghcr.io/tetraren/bsl-sync-hub:0.4.12
 ```
 
 ### Офлайн-развертывание (архивы из GitHub Releases)
@@ -68,71 +68,52 @@ docker pull ghcr.io/tetraren/bsl-sync-hub:0.4.11
 
 ```bash
 docker load -i bslls-sqlite-0.2.30-linux-amd64.docker.tar.gz
-docker load -i bsl-sync-hub-0.4.11-linux-amd64.docker.tar.gz
+docker load -i bsl-sync-hub-0.4.12-linux-amd64.docker.tar.gz
 ```
 
 ### Сборка образа вручную (`server/Dockerfile`)
-Вместо полного образа JDK (~616 МБ на диске / 162 МБ сжатый) используется минимальный multi-stage образ [Dockerfile](Dockerfile) на базе **IBM Semeru Runtime Open Edition 25 (Eclipse OpenJ9)** (21 модуль `jlink`, GPLv2+CPE / EPL-2.0) и `debian:trixie-slim` (~90 МБ сжатый) с предварительно распакованным `bslls-sqlite.jar`:
+Вместо полного образа JDK (~616 МБ на диске / 162 МБ сжатый) используется минимальный multi-stage образ [Dockerfile](Dockerfile) на базе **IBM Semeru Runtime Open Edition 25 (Eclipse OpenJ9)** (21 модуль `jlink`, GPLv2+CPE / EPL-2.0) и `debian:trixie-slim` (~90 МБ сжатый) с предварительно распакованным `bslls-sqlite.jar` и встроенным агентом метрик `/opt/bsl-budget.jar` (собирается из [BudgetAgent.java](BudgetAgent.java)):
 
 ```bash
 # Положите bslls-sqlite.jar рядом с server/Dockerfile и соберите образ
-docker build -t ghcr.io/tetraren/bslls-sqlite:0.2.30 -f server/Dockerfile server
+docker build -t ghcr.io/tetraren/bslls-sqlite:0.2.6 -f server/Dockerfile server
 ```
 
 ---
 
 ## 4. Варианты развертывания в Docker Compose
 
-Базовый шаблон находится в [compose.yaml](compose.yaml).
+Базовый шаблон all-in-one (3 контейнера: `casdoor`, `hub`, `bsl`) находится в [compose.yaml](compose.yaml), скрипт первичной инициализации - в [init.sh](init.sh), шаблон переменных окружения - в [.env.example](.env.example).
 
-### Подготовка каталогов и прав (Linux хост)
+### Быстрый старт на чистом Linux-сервере
 
-Контейнеры `bsl` и `hub` работают от непривилегированного пользователя `65532:65532` с `read_only: true` и `cap_drop: [ALL]`.
+Контейнеры `bsl` и `hub` работают от непривилегированного пользователя `65532:65532` с `read_only: true` и `cap_drop: [ALL]`, `casdoor` - от UID `1000`. Скрипт [init.sh](init.sh) автоматически создаёт каталоги, выставляет права, генерирует `control-token`, стартовый `directory.json` и `.env` (агент `bsl-budget.jar` уже встроен в образ `bslls-sqlite`):
 
 ```bash
-# Каталоги данных
-sudo mkdir -p /opt/bsl/workspaces \
-  /opt/bsl/prototype/cache-main \
-  /opt/bsl/prototype/scc-semeru25 \
-  /opt/bsl/prototype/private \
-  /opt/bsl/prototype/vendor \
-  /opt/bsl/hub/data/sync \
-  /opt/bsl/analyzer-budget/metrics
-
-# Генерация общего токена управления Hub <-> bsl
-openssl rand -hex 32 | sudo tee /opt/bsl/prototype/private/control-token >/dev/null
-
-# Права доступа
-sudo chown -R 65532:65532 /opt/bsl/workspaces /opt/bsl/prototype/cache-main \
-  /opt/bsl/prototype/scc-semeru25 /opt/bsl/hub/data/sync /opt/bsl/analyzer-budget/metrics
-sudo chown 65532:65532 /opt/bsl/prototype/private/control-token
-sudo chmod 0700 /opt/bsl/prototype/cache-main /opt/bsl/prototype/scc-semeru25 /opt/bsl/prototype/private
-sudo chmod 0400 /opt/bsl/prototype/private/control-token
+cd server
+sudo ./init.sh https://bsl.example.com
+docker compose up -d
 ```
 
-### Вариант A: Комплектный Casdoor (OAuth 2.0 из коробки)
+Все три контейнера (`casdoor`, `bsl`, `hub`) сразу запустятся и будут готовы к настройке OAuth.
 
-1. Поднимите Casdoor (`casbin/casdoor:v4.29.0`, SQLite-бэкенд) в общей Docker-сети `casdoor-auth`:
-   - создайте организацию `bsl`;
-   - создайте OAuth-приложение для Sync (`PKCE`, redirect на loopback клиента `http://127.0.0.1/callback`, scope `sync:write`) и запишите его Client ID в `BSL_SYNC_CLIENT_ID`;
+### Вариант A: Комплектный Casdoor (OAuth 2.0 из коробки, 3 контейнера)
+
+`casdoor` (`casbin/casdoor:v4.29.0`, SQLite-бэкенд в `/opt/bsl/casdoor/data`) уже включен в [compose.yaml](compose.yaml) и слушает `127.0.0.1:18551` (внутри Docker-сети `auth` доступен как `http://casdoor:8000`):
+
+1. После `sudo ./init.sh https://bsl.example.com && docker compose up -d` откройте Casdoor (через HTTPS `/bsl/auth` или локально `http://127.0.0.1:18551`):
+   - создайте организацию `bsl` и пользователей;
+   - создайте OAuth-приложение для Sync (`PKCE`, redirect на loopback клиента `http://127.0.0.1/callback`, scope `sync:write`) и запишите его Client ID в `BSL_SYNC_CLIENT_ID` в `.env`;
    - создайте OAuth-приложение / права `bsl:read` для MCP;
-   - для автоматической инициализации на чистом сервере положите файл `/conf/init_data.json` в том Casdoor перед первым запуском (организация, приложения, роли и первый пользователь создадутся без ручной настройки в UI).
-2. Сохраните реквизиты Directory API в `/opt/bsl/prototype/private/directory.json` (`0400`, владелец `65532:65532`):
-   ```json
-   {
-     "clientId": "<casdoor-app-client-id>",
-     "clientSecret": "<casdoor-app-client-secret>",
-     "webhookSecret": "<random-secret>"
-   }
-   ```
-3. Заполните `.env` рядом с `compose.yaml` и запустите стек:
+   - для автоматической инициализации на чистом сервере можно раскомментировать монтирование `init_data.json` в `compose.yaml` перед первым запуском.
+2. Запишите реальные `clientId` и `clientSecret` приложения Casdoor в `/opt/bsl/private/directory.json` (`0400`, владелец `65532:65532`) и перезапустите `hub`:
    ```bash
-   docker compose up -d
+   docker compose restart hub
    ```
 
 ### Вариант B: Собственный OAuth 2.0 / OIDC (Keycloak, корпоративный Casdoor)
 
-Если в организации уже есть OIDC-провайдер, отдельный Casdoor поднимать не нужно - укажите его конечные точки в `.env`:
+Если в организации уже есть OIDC-провайдер, просто удалите сервис `casdoor` из [compose.yaml](compose.yaml) (и блок `casdoor:` из `hub.depends_on`) и укажите конечные точки вашего IdP в `.env`:
 - `ISSUER` - URL издателя токенов (совпадает с `iss` в JWT);
 - `JWKS` - URL набора открытых ключей (`/.well-known/jwks.json`);
 - `USERINFO` - URL endpoint `/userinfo`;
@@ -141,9 +122,9 @@ sudo chmod 0400 /opt/bsl/prototype/private/control-token
 
 ### Настройка HTTPS (Nginx / Caddy)
 
-`BSLHub` слушает только `127.0.0.1:18550`. Снаружи перед ним ставится Reverse Proxy с TLS:
+`BSLHub` слушает `127.0.0.1:18550`, комплектный `Casdoor` - `127.0.0.1:18551`. Снаружи перед ними ставится Reverse Proxy с TLS:
 - проксируйте `/bsl/mcp` и `/bsl/sync` на `http://127.0.0.1:18550` (с выключенной буферизацией `proxy_buffering off;` для Streamable HTTP / SSE);
-- проксируйте `/.well-known/oauth-protected-resource` и `/bsl/auth` на Hub / Casdoor;
+- проксируйте `/.well-known/oauth-protected-resource` на `http://127.0.0.1:18550`, а `/bsl/auth` - на `http://127.0.0.1:18551` (Casdoor);
 - в Caddy достаточно 6 строк в `Caddyfile` с автоматическим Let's Encrypt сертификатом.
 
 ---
@@ -179,14 +160,14 @@ SQLite-кэш (`/hub-cache`) - полностью производный арт�
 
 | Переменная / Ключ | Значение по умолчанию | Назначение |
 |---|---|---|
-| `BSL_JAVA_IMAGE` | `ghcr.io/tetraren/bslls-sqlite:0.2.30` | Docker-образ анализатора (Semeru 25 OpenJ9 `jlink` + распакованный `bslls-sqlite.jar`) |
+| `BSL_JAVA_IMAGE` | `ghcr.io/tetraren/bslls-sqlite:0.2.6` | Docker-образ анализатора (Semeru 25 OpenJ9 `jlink` + `bslls-sqlite.jar` + `/opt/bsl-budget.jar`) |
 | `BSL_MEM_LIMIT` | `3758096384` (3.5 GiB) | Жесткий лимит cgroup (`mem_limit` и `memswap_limit`) |
 | `BSL_JAVA_HEAP` | `2400m` | Лимит кучи `-Xmx` для JVM |
 | `BSL_CPU_COUNT` | `2` | `-XX:ActiveProcessorCount` (потоки парсера и GC) |
-| `BSL_LS_DIR` | `/opt/bsl/.../extracted` | Хостовый каталог с распакованным `bslls-sqlite.jar` + `lib/` |
-| `BSL_SCC_DIR` | `/opt/bsl/prototype/scc-semeru25` | Постоянный каталог OpenJ9 Shared Classes Cache (`/run/bsl-scc`) |
-| `BSL_CACHE_DIR` | `/opt/bsl/prototype/cache-main` | Каталог SQLite-снимков (`/hub-cache`) |
-| `BSL_CONTROL_TOKEN` | `/opt/bsl/.../control-token` | Файл общего токена для `/_hub/v1` |
+| `BSL_SCC_DIR` | `/opt/bsl/scc` | Постоянный каталог OpenJ9 Shared Classes Cache (`/run/bsl-scc`) |
+| `BSL_CACHE_DIR` | `/opt/bsl/cache` | Каталог SQLite-снимков (`/hub-cache`) |
+| `BSL_BUDGET_METRICS_DIR` | `/opt/bsl/budget-metrics` | Общий каталог с файлом метрик `sample.json` (`/run/bsl-budget`) |
+| `BSL_CONTROL_TOKEN` | `/opt/bsl/private/control-token` | Файл общего токена для `/_hub/v1` |
 
 **Ключевые флаги OpenJ9 в `_JAVA_OPTIONS`:**
 - `-Xms128m -Xmx2400m` - начальная и максимальная куча.
@@ -210,6 +191,16 @@ SQLite-кэш (`/hub-cache`) - полностью производный арт�
 | `BSL_ALTERNATIVES` | JSON-массив дополнительных анализаторов `[{id, owner, endpoint}]` (по умолчанию `[]`) |
 | `BSL_MEMORY_SAMPLE` | Путь к `/run/bsl-budget/sample.json` для контроля бюджета памяти и LRU-вытеснения |
 
+### Сервис `casdoor` (комплектный OAuth 2.0 / OIDC)
+
+| Переменная | Значение по умолчанию | Назначение |
+|---|---|---|
+| `BSL_CASDOOR_IMAGE` | `casbin/casdoor:v4.29.0` | Docker-образ Casdoor |
+| `BSL_CASDOOR_PORT` | `18551` | Локальный loopback-порт Casdoor на хосте (`127.0.0.1:18551 -> 8000`) |
+| `BSL_CASDOOR_DATA_DIR` | `/opt/bsl/casdoor/data` | Каталог с SQLite-базой `casdoor.db` |
+| `BSL_CASDOOR_ORIGIN` | `${BSL_ORIGIN}/bsl/auth` | Внешний URL Casdoor для OIDC/OAuth редиректов |
+| `BSL_CASDOOR_MEM_LIMIT` | `512m` | Лимит памяти контейнера Casdoor |
+
 ---
 
 ## 7. Проверка после запуска и диагностика
@@ -225,7 +216,7 @@ curl -sS http://127.0.0.1:18550/bsl/sync
 curl -sS -i https://bsl.example.com/bsl/mcp | head -n 12
 
 # 4. Текущие метрики памяти и OOM-счетчик от bsl-budget.jar
-cat /opt/bsl/analyzer-budget/metrics/sample.json
+cat /opt/bsl/budget-metrics/sample.json
 
 # 5. Логи восстановления снимков и запросов
 docker logs --tail 40 bsl-sync-hub-1
