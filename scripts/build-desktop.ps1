@@ -301,6 +301,21 @@ function Build-Bundle([string]$bundleProfile) {
             if (Test-Path -LiteralPath $codecSrc) {
                 Copy-Tree $codecSrc (Join-Path $stageRoot $c.unpack.targetCodecDir)
             }
+            if ($c.PSObject.Properties['engine'] -and $c.engine) {
+                $engineDst = Join-Path $stageRoot ($c.engine.targetFile -replace '/', '\')
+                if (Test-Path -LiteralPath $engineDst) {
+                    $engineSha = Get-Sha256Lower $engineDst
+                    Verify-ExpectedHash 'engine' $engineSha $c.engine.expectedSha256
+                    $engineGit = Get-GitMeta (Resolve-WorkspacePath $c.engine.repoPath)
+                    [void]$entries.Add([ordered]@{
+                        file        = $c.engine.targetFile
+                        version     = $c.engine.version
+                        revision    = $engineGit.revision
+                        workingTree = $engineGit.workingTree
+                        sha256      = $engineSha
+                    })
+                }
+            }
         } else {
             Write-Warning "bslunpack.exe not found at $unpackSrc; skipping CF/CFE unpacker."
         }

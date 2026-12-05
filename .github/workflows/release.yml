@@ -34,7 +34,7 @@ jobs:
           gh release download $m.hub.version -R "$owner/bsl-hub" -p "bsl-sync-hub.exe" -D BSLHub\dist --clobber
           gh release download $m.ls.version -R "$owner/bsl-language-server-sqlite" -p "bslls-sqlite.jar" -D BSLLSmod\dist --clobber
           gh release download $m.unpack.version -R "$owner/bsl-unpack" -p "bslunpack.exe" -D BSLunpack\dist --clobber
-          gh release download -R "$owner/ibcmd-rs" -p "ibcmd-rs.exe" -D BSLunpack\dist\codec\engine --clobber
+          gh release download $m.engine.version -R "$owner/ibcmd-rs" -p "ibcmd-rs.exe" -D BSLunpack\dist\codec\engine --clobber
 
       - name: Build Semeru 25 OpenJ9 jlink runtime (Windows x64)
         shell: pwsh
