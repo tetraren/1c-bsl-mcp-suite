@@ -1,23 +1,23 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
       "ref": "main",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "2bdde04c03e5c4ff7959b7f3c040413f4116ce0e05cf063bda84715303ceff0d"
+      "expectedSha256": "13d7de561b6775bbf03b549a8273456cbdc8fd613bd4f54637cc50dfc84202a2"
     },
     "hub": {
       "repoPath": "BSLHub",
       "ref": "main",
-      "version": "0.4.12",
+      "version": "0.4.13",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": "526f3e298b6b7cb606ed8f0f539786dd2081e4f3fbd5120a85cc6c4ce9ef035d"
+      "expectedSha256": "2f81c82a772c909b9bb3de33c9fe7f672d5192bd8438b919f371c089ad547fe6"
     },
     "ls": {
       "repoPath": "BSLLSmod",
@@ -31,7 +31,7 @@
     "unpack": {
       "repoPath": "BSLunpack",
       "ref": "main",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "artifact": "BSLunpack/dist/bslunpack.exe",
       "codecDir": "BSLunpack/dist/codec",
       "targetFile": "bslunpack.exe",
@@ -40,10 +40,10 @@
     "engine": {
       "repoPath": "ibcmd-rs",
       "ref": "main",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "artifact": "BSLunpack/dist/codec/engine/ibcmd-rs.exe",
       "targetFile": "codec/engine/ibcmd-rs.exe",
-      "expectedSha256": "8736bb28cacf2c6f8c74e8f76ee8ea5ff6bd8aca685161961253186d1eef9aae"
+      "expectedSha256": "6b26a69ff8b18b515942216df916ce6366e6d89b18f45215edcda8fd3babdbe3"
     },
     "jdk": {
       "version": "IBM Semeru Runtime Open Edition 25.0.5.0.3 (OpenJ9 jlink)",

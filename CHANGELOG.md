@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.8] - 2026-12-06
+- Добавлен сквозной пайплайн подготовки патчей `.cf`/`.cfe` (кнопка `Патч.cf` / `Патч.cfe` -> dropdown `Патч готов ▾`, `diff.db`, DPI-масштабируемое дерево метаданных 1С с 3-state чекбоксами и иконками, `how-to-patch.html`).
+- Обновлены компоненты в `manifest.json`: `BSLSyncClient 0.2.6`, `BSLHub 0.4.13` (исправлен `401 Unauthorized` на локальном `http://127.0.0.1:39500/mcp`), `BSLunpack 1.1.0` (`patch` + автоопределение `--platform`), `ibcmd-rs 0.4.4` (`cf bootstrap --partial` + `MergeSettings.xml`).
+- В `build-desktop.ps1` и CI-release добавлено копирование `how-to-patch.html` в корень комплекта; в `server/compose.yaml` и `server/.env.example` обновлена версия `bsl-sync-hub:0.4.13`.
+
 ## [0.2.7] - 2026-12-05
 - Обновлен движок распаковки `ibcmd-rs` до `0.4.3`: исправлена распаковка конфигураций с staged V68-корнем `Configuration.xml` (`80324`/`80327`) под XML 2.21, `<TitleFont>` в `<PictureField>`, висячими `0:<uuid>` ссылками `v8ui:Picture` в СКД (настройки и макеты областей) и доп. индексами `AdditionalIndexes.xml` с незаданной таблицей (`{0}` <-> `<Table/>`).
 - В `manifest.json` добавлен компонент `engine` (`ibcmd-rs 0.4.3`), `build-desktop.ps1` фиксирует `codec/engine/ibcmd-rs.exe` в `versions.json` и проверяет SHA-256, а GitHub Actions `release.yml` скачивает конкретную версию `$m.engine.version`.

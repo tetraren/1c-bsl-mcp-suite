@@ -30,7 +30,7 @@ jobs:
           $m = (Get-Content BSLSuite\manifest.json -Raw | ConvertFrom-Json).components
           New-Item -ItemType Directory -Force BSLSyncClient\dist, BSLHub\dist, BSLLSmod\dist, BSLunpack\dist\codec\engine | Out-Null
 
-          gh release download $m.client.version -R "$owner/bsl-sync-client" -p "BSLSyncClient.exe" -D BSLSyncClient\dist --clobber
+          gh release download $m.client.version -R "$owner/bsl-sync-client" -p "BSLSyncClient.exe" -p "how-to-patch.html" -D BSLSyncClient\dist --clobber
           gh release download $m.hub.version -R "$owner/bsl-hub" -p "bsl-sync-hub.exe" -D BSLHub\dist --clobber
           gh release download $m.ls.version -R "$owner/bsl-language-server-sqlite" -p "bslls-sqlite.jar" -D BSLLSmod\dist --clobber
           gh release download $m.unpack.version -R "$owner/bsl-unpack" -p "bslunpack.exe" -D BSLunpack\dist --clobber

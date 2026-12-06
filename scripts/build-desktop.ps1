@@ -200,6 +200,10 @@ function Build-Bundle([string]$bundleProfile) {
     if (!(Test-Path -LiteralPath $clientSrc)) { throw "Missing client binary: $clientSrc" }
     $clientDst = Join-Path $stageRoot $c.client.targetFile
     Copy-Item -LiteralPath $clientSrc -Destination $clientDst -Force
+    $guideSrc = Join-Path (Split-Path -Parent $clientSrc) 'how-to-patch.html'
+    if (Test-Path -LiteralPath $guideSrc) {
+        Copy-Item -LiteralPath $guideSrc -Destination (Join-Path $stageRoot 'how-to-patch.html') -Force
+    }
     $clientSha = Get-Sha256Lower $clientDst
     Verify-ExpectedHash 'client' $clientSha $c.client.expectedSha256
     $clientGit = Get-GitMeta (Resolve-WorkspacePath $c.client.repoPath)
