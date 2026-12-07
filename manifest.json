@@ -1,6 +1,6 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "platform": "windows-amd64",
   "components": {
     "client": {
@@ -40,10 +40,10 @@
     "engine": {
       "repoPath": "ibcmd-rs",
       "ref": "main",
-      "version": "0.4.4",
+      "version": "0.4.5",
       "artifact": "BSLunpack/dist/codec/engine/ibcmd-rs.exe",
       "targetFile": "codec/engine/ibcmd-rs.exe",
-      "expectedSha256": "6b26a69ff8b18b515942216df916ce6366e6d89b18f45215edcda8fd3babdbe3"
+      "expectedSha256": "fff5863ac1e667e7c8c4560e4baad25f7451f31284dc581c0beda83e65fd30c6"
     },
     "jdk": {
       "version": "IBM Semeru Runtime Open Edition 25.0.5.0.3 (OpenJ9 jlink)",

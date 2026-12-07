@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.2.9] - 2026-12-07
+- Обновлен движок распаковки `ibcmd-rs` до `0.4.5`: общее дозаполнение legacy-индексов (`object_refs`, `type_index`, `dcs_type_index`) из версионно-независимого `ModelExport::names()` для старых 8.3 `.cf` (СКД, схемы бизнес-процессов `Flowchart.xml`, формы и макеты независимо от старых `object_code` и обёрток дочерних элементов), а также поддержка `ObjectAutonumerationMode=AutoFree` (поле `19`), `DefaultRunMode=OrdinaryApplication` (поле `21`) и `<DefaultConstantsForm>` (секция `9fcd25a0-…`) в `Configuration.xml`.
+
 ## [0.2.8] - 2026-12-06
 - Добавлен сквозной пайплайн подготовки патчей `.cf`/`.cfe` (кнопка `Патч.cf` / `Патч.cfe` -> dropdown `Патч готов ▾`, `diff.db`, DPI-масштабируемое дерево метаданных 1С с 3-state чекбоксами и иконками, `how-to-patch.html`).
 - Обновлены компоненты в `manifest.json`: `BSLSyncClient 0.2.6`, `BSLHub 0.4.13` (исправлен `401 Unauthorized` на локальном `http://127.0.0.1:39500/mcp`), `BSLunpack 1.1.0` (`patch` + автоопределение `--platform`), `ibcmd-rs 0.4.4` (`cf bootstrap --partial` + `MergeSettings.xml`).
