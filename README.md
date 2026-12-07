@@ -7,6 +7,8 @@
 [![Runtime](https://img.shields.io/badge/JVM-Semeru%2025%20OpenJ9%20jlink-059669)](#состав-комплекта)
 [![License](https://img.shields.io/badge/License-LGPL--3.0%20%2F%20GPLv2%2BCPE-slate)](#лицензии-и-благодарности)
 
+[![Инфостарт](https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg)](https://infostart.ru/public/2866398/)
+
 ---
 
 ## Ключевые особенности
