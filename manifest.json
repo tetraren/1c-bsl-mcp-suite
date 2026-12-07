@@ -1,6 +1,6 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "platform": "windows-amd64",
   "components": {
     "client": {
@@ -31,7 +31,7 @@
     "unpack": {
       "repoPath": "BSLunpack",
       "ref": "main",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "artifact": "BSLunpack/dist/bslunpack.exe",
       "codecDir": "BSLunpack/dist/codec",
       "targetFile": "bslunpack.exe",
@@ -40,10 +40,10 @@
     "engine": {
       "repoPath": "ibcmd-rs",
       "ref": "main",
-      "version": "0.4.5",
+      "version": "0.4.6",
       "artifact": "BSLunpack/dist/codec/engine/ibcmd-rs.exe",
       "targetFile": "codec/engine/ibcmd-rs.exe",
-      "expectedSha256": "fff5863ac1e667e7c8c4560e4baad25f7451f31284dc581c0beda83e65fd30c6"
+      "expectedSha256": "b9bfcb42b079d7939601819babcac4034c63b0affa1cd720d437bfef9c62ebcb"
     },
     "jdk": {
       "version": "IBM Semeru Runtime Open Edition 25.0.5.0.3 (OpenJ9 jlink)",

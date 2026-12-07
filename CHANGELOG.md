@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.10] - 2026-12-07
+- Обновлён движок распаковки `ibcmd-rs` до `0.4.6`: расширена поддержка заимствованных объектов в расширениях `.cfe` — все универсальные блоки модулей (`ManagerModule`, `ObjectModule`, `RecordSetModule`, `ValueManagerModule`, `CommandModule`, `Module`, `Predefined`, `Flowchart`, `Template`, `Help` и др.) сопоставлены с полным перечнем видов метаданных 1С, плюс добавлен обобщённый каталог из 289 свойств метамодели 1С (`metamodel_properties.rs`) для `meaning` и `guid_for`.
+- Обновлён `BSLunpack` до `1.1.1`: исправлена сборка `ConfigDumpInfo.xml` для расширений `.cfe` с модулями вложенных дочерних объектов (например, `Catalog.*.Command.*.CommandModule`).
+
 ## [0.2.9] - 2026-12-07
 - Обновлен движок распаковки `ibcmd-rs` до `0.4.5`: общее дозаполнение legacy-индексов (`object_refs`, `type_index`, `dcs_type_index`) из версионно-независимого `ModelExport::names()` для старых 8.3 `.cf` (СКД, схемы бизнес-процессов `Flowchart.xml`, формы и макеты независимо от старых `object_code` и обёрток дочерних элементов), а также поддержка `ObjectAutonumerationMode=AutoFree` (поле `19`), `DefaultRunMode=OrdinaryApplication` (поле `21`) и `<DefaultConstantsForm>` (секция `9fcd25a0-…`) в `Configuration.xml`.
 
