@@ -1,15 +1,15 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
       "ref": "main",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "d45fb6907aa2e96f80955a0770d018a24cc5bbe457457f19f14c5b791d10fe8f"
+      "expectedSha256": "a0a4bddb4964576633da09ef3f1ec9ba21694251eab1d2d64699a8946d48420c"
     },
     "hub": {
       "repoPath": "BSLHub",
