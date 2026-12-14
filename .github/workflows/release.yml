@@ -28,13 +28,15 @@ jobs:
         run: |
           $owner = "${{ github.repository_owner }}"
           $m = (Get-Content BSLSuite\manifest.json -Raw | ConvertFrom-Json).components
-          New-Item -ItemType Directory -Force BSLSyncClient\dist, BSLHub\dist, BSLLSmod\dist, BSLunpack\dist\codec\engine | Out-Null
+          New-Item -ItemType Directory -Force BSLSyncClient\dist, BSLHub\dist, BSLLSmod\dist, BSLunpack\dist\codec\engine, BSLDataMCP\dist | Out-Null
 
-          gh release download $m.client.version -R "$owner/bsl-sync-client" -p "BSLSyncClient.exe" -p "how-to-patch.html" -D BSLSyncClient\dist --clobber
+          gh release download $m.client.version -R "$owner/bsl-sync-client" -p "BSLSyncClient.exe" -p "how-to-patch.html" -p "how-to-connect-db.html" -D BSLSyncClient\dist --clobber
           gh release download $m.hub.version -R "$owner/bsl-hub" -p "bsl-sync-hub.exe" -D BSLHub\dist --clobber
           gh release download $m.ls.version -R "$owner/bsl-language-server-sqlite" -p "bslls-sqlite.jar" -D BSLLSmod\dist --clobber
           gh release download $m.unpack.version -R "$owner/bsl-unpack" -p "bslunpack.exe" -D BSLunpack\dist --clobber
           gh release download $m.engine.version -R "$owner/ibcmd-rs" -p "ibcmd-rs.exe" -D BSLunpack\dist\codec\engine --clobber
+          Copy-Item -LiteralPath BSLSuite\vendor\BSLDataMCP\dist\BSLDataMCP.cfe -Destination BSLDataMCP\dist\BSLDataMCP.cfe -Force
+          Copy-Item -LiteralPath BSLSuite\vendor\lite-apache -Destination BSLSyncClient\dist\lite-apache -Recurse -Force
 
       - name: Build Semeru 25 OpenJ9 jlink runtime (Windows x64)
         shell: pwsh

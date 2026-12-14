@@ -262,9 +262,9 @@ try {
     Write-Host "   Runtime healthy: Hub=$($health.hubVersion) bslls-sqlite=$($health.analyzerVersion) MCP=$hubBase/mcp"
 
     Write-Host '4. Registering project (in-place) and waiting for cold indexing + telemetry'
-    # Client resolves Windows junctions (e.g. C:\dev.vibe -> C:\dev\#vibe) before PutProject.
-    $projectRealDir = $projectDir -replace '^C:\\dev\.vibe(?=[\\/]|$)', 'C:\dev\#vibe'
-    $bslRealFile = $bslFile -replace '^C:\\dev\.vibe(?=[\\/]|$)', 'C:\dev\#vibe'
+    # Client resolves Windows junctions (e.g. C:\dev\#vibe -> C:\dev.vibe) before PutProject.
+    $projectRealDir = $projectDir -replace '^C:\\dev\\#vibe(?=[\\/]|$)', 'C:\dev.vibe'
+    $bslRealFile = $bslFile -replace '^C:\\dev\\#vibe(?=[\\/]|$)', 'C:\dev.vibe'
     $projectId = [Guid]::NewGuid().ToString()
     $swIndex = [System.Diagnostics.Stopwatch]::StartNew()
     $null = Invoke-JsonApi 'PUT' "$hubBase/local/v1/projects/$projectId" $headers @{ name = 'smoke_test'; root = $projectRealDir }

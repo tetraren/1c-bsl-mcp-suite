@@ -200,9 +200,11 @@ function Build-Bundle([string]$bundleProfile) {
     if (!(Test-Path -LiteralPath $clientSrc)) { throw "Missing client binary: $clientSrc" }
     $clientDst = Join-Path $stageRoot $c.client.targetFile
     Copy-Item -LiteralPath $clientSrc -Destination $clientDst -Force
-    $guideSrc = Join-Path (Split-Path -Parent $clientSrc) 'how-to-patch.html'
-    if (Test-Path -LiteralPath $guideSrc) {
-        Copy-Item -LiteralPath $guideSrc -Destination (Join-Path $stageRoot 'how-to-patch.html') -Force
+    foreach ($guideName in @('how-to-patch.html', 'how-to-connect-db.html')) {
+        $guideSrc = Join-Path (Split-Path -Parent $clientSrc) $guideName
+        if (Test-Path -LiteralPath $guideSrc) {
+            Copy-Item -LiteralPath $guideSrc -Destination (Join-Path $stageRoot $guideName) -Force
+        }
     }
     $clientSha = Get-Sha256Lower $clientDst
     Verify-ExpectedHash 'client' $clientSha $c.client.expectedSha256
@@ -325,6 +327,36 @@ function Build-Bundle([string]$bundleProfile) {
         }
     }
 
+    # 3.5. BSLDataMCP.cfe + lite-apache (AllInOne and Thin)
+    if ($c.PSObject.Properties['dataExtension'] -and $c.dataExtension) {
+        $extSrc = Resolve-WorkspacePath $c.dataExtension.artifact
+        if (!(Test-Path -LiteralPath $extSrc)) { throw "Missing BSLDataMCP extension: $extSrc" }
+        $extDst = Join-Path $stageRoot $c.dataExtension.targetFile
+        Copy-Item -LiteralPath $extSrc -Destination $extDst -Force
+        $extSha = Get-Sha256Lower $extDst
+        Verify-ExpectedHash 'dataExtension' $extSha $c.dataExtension.expectedSha256
+        [void]$entries.Add([ordered]@{
+            file    = $c.dataExtension.targetFile
+            version = $c.dataExtension.version
+            sha256  = $extSha
+        })
+    }
+    if ($c.PSObject.Properties['liteApache'] -and $c.liteApache) {
+        $apacheSrc = Resolve-WorkspacePath $c.liteApache.sourceDir
+        if (!(Test-Path -LiteralPath (Join-Path $apacheSrc 'bin\httpd.exe'))) {
+            throw "Missing lite-apache directory: $apacheSrc"
+        }
+        $apacheDst = Join-Path $stageRoot $c.liteApache.targetDir
+        Copy-Tree $apacheSrc $apacheDst
+        $httpdDst = Join-Path $apacheDst 'bin\httpd.exe'
+        [void]$entries.Add([ordered]@{
+            file    = "$($c.liteApache.targetDir)/bin/httpd.exe"
+            version = $c.liteApache.version
+            license = $c.liteApache.license
+            sha256  = (Get-Sha256Lower $httpdDst)
+        })
+    }
+
     # 4. Licenses and notices
     $suiteDir = Split-Path -Parent $PSScriptRoot
     foreach ($docName in @('LICENSE', 'AUTHORS.md')) {
@@ -339,6 +371,8 @@ function Build-Bundle([string]$bundleProfile) {
     }
 
     $versionsObj = [ordered]@{
+        suite      = $manifest.suite
+        version    = $manifest.version
         package    = $packageName
         profile    = $bundleProfile
         platform   = $manifest.platform

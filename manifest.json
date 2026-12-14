@@ -1,23 +1,23 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
       "ref": "main",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "43fd4c209c2426af20a5bebca6928006c1ad8ffe874edad5447003140871c20f"
+      "expectedSha256": "7200c8254cf22d5a698fcabe9ff718e01d8fe73627a55ee615710c866b2a12d5"
     },
     "hub": {
       "repoPath": "BSLHub",
       "ref": "main",
-      "version": "0.4.14",
+      "version": "0.4.15",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": "e63996acd718f6a29ce4d9710f0b095c32f0754cf714579b08c6ec2d6de17bd0"
+      "expectedSha256": "9f705b09abd88be979fbea1e5d311477faeb844389220ead08beea1c599aec73"
     },
     "ls": {
       "repoPath": "BSLLSmod",
@@ -50,6 +50,19 @@
       "runtimeLayout": "jlink 21-module image (GPLv2+CPE / EPL-2.0)",
       "sourceDir": "tmp/bslls-toolchain/semeru25-jlink-win",
       "targetDir": "java"
+    },
+    "dataExtension": {
+      "repoPath": "BSLDataMCP",
+      "version": "0.1.0",
+      "artifact": "BSLDataMCP/dist/BSLDataMCP.cfe",
+      "targetFile": "BSLDataMCP.cfe",
+      "expectedSha256": "2f85c4728c54cd38951de84d9907bbb6d29420346bd4172b7402eef42dd4f96a"
+    },
+    "liteApache": {
+      "version": "Apache HTTP Server 2.4.66 (Win64 VS17 stripped)",
+      "license": "Apache-2.0",
+      "sourceDir": "BSLSyncClient/dist/lite-apache",
+      "targetDir": "lite-apache"
     }
   }
 }

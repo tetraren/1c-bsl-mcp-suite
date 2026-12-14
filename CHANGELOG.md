@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.14] - 2026-12-14
+- Добавлено подключение живых информационных баз 1С в режиме чтения (`BSLDataMCP.cfe` 0.1.0 + встроенный `lite-apache` 2.4.66 в оба desktop-комплекта AllInOne и Thin): инструменты `bsl_data_list`, `bsl_data_info`, `bsl_data_query`, локальная публикация из `ibases.v8i`, прямые HTTPS-публикации и WebSocket-ретранслятор.
+- Обновлён `BSLHub` до `0.4.15`: добавлен Data MCP и исправлено подключение Streamable HTTP клиентов (включая Antigravity) — `GET /mcp` возвращает `405 Method Not Allowed` (`Allow: POST, DELETE`) вместо зависания на SSE.
+- Обновлён `BSLSyncClient` до `0.2.10`: добавлено управление базами 1С и офлайн-инструкция `how-to-connect-db.html`, выполнены мелкие доработки интерфейса.
+- В `server/compose.yaml` и `server/.env.example` обновлены теги образов `bslls-sqlite:0.2.14` и `bsl-sync-hub:0.4.15`.
+
 ## [0.2.13] - 2026-12-13
 - Обновлён `BSLSyncClient` до `0.2.9`:
   - Исправлено зависание удаления серверных репозиториев на статусе «удаление из кэша сервера…» (убрана преждевременная отмена контекста `remCtx` до выполнения асинхронного UI-колбэка `walk.Synchronize` в `startRemoval`).
