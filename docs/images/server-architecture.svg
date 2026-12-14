@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="752" viewBox="0 0 1160 752" role="img" aria-labelledby="title desc" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#334155">
+  <title id="title">BSL Suite для компаний и облака: клиент-серверная архитектура</title>
+  <desc id="desc">BSLHub проверяет права пользователя, разделяет проекты и личные подключения, управляет общей памятью анализатора. Для чтения данных он обращается к 1С через веб-сервер или через работающий клиент. В обоих случаях действуют роли и ограничения на уровне записей в 1С.</desc>
+  <defs>
+    <marker id="blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7Z" fill="#2563eb"/></marker>
+    <marker id="teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7Z" fill="#0d9488"/></marker>
+    <marker id="slate" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7Z" fill="#52647d"/></marker>
+  </defs>
+  <rect x="1" y="1" width="1158" height="750" rx="18" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="30" y="46" font-size="25" font-weight="700" fill="#0f172a">BSL Suite для компаний и облака</text>
+  <text x="1129" y="44" text-anchor="end" fill="#475569">Клиент-серверная архитектура  ·  Docker / Kubernetes</text>
+
+  <!-- Доступ сотрудников -->
+  <rect x="30" y="76" width="294" height="124" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="50" y="110" font-size="20" font-weight="700" fill="#1e3a8a">ИИ-агенты</text>
+  <text x="50" y="144">Codex, Claude Code, ChatGPT</text>
+  <text x="50" y="172">С телефона или компьютера</text>
+  <rect x="422" y="76" width="316" height="124" rx="12" fill="#fff" stroke="#94a3b8"/>
+  <text x="442" y="110" font-size="20" font-weight="700" fill="#0f172a">Nginx / Caddy</text>
+  <text x="442" y="144" fill="#1d4ed8">/bsl/mcp  ·  запросы агентов</text>
+  <text x="442" y="172" fill="#0f766e">/bsl/sync  ·  файлы и relay</text>
+  <rect x="836" y="76" width="294" height="124" rx="12" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="856" y="110" font-size="20" font-weight="700" fill="#92400e">OAuth 2.0 / OIDC</text>
+  <text x="856" y="144">Вход пользователя</text>
+  <text x="856" y="172">Keycloak или Casdoor</text>
+  <g fill="none" stroke-width="2.4">
+    <path d="M328 122 H418" stroke="#2563eb" marker-end="url(#blue)"/>
+    <path d="M742 139 H832" stroke="#52647d" marker-start="url(#slate)" marker-end="url(#slate)"/>
+    <path d="M265 276 V245 H372 V166 H418" stroke="#0d9488" marker-start="url(#teal)" marker-end="url(#teal)"/>
+    <path d="M580 204 V276" stroke="#52647d" marker-start="url(#slate)" marker-end="url(#slate)"/>
+  </g>
+  <g font-size="14" font-weight="600">
+    <text x="373" y="110" text-anchor="middle" fill="#1d4ed8">HTTPS</text>
+    <text x="787" y="125" text-anchor="middle">Вход</text>
+    <text x="265" y="234" fill="#0f766e">HTTPS / WSS</text>
+    <text x="595" y="245">MCP и Sync</text>
+  </g>
+
+  <!-- Рабочее место, маршрутизация и общий анализатор -->
+  <rect x="30" y="280" width="294" height="188" rx="12" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="50" y="316" font-size="20" font-weight="700" fill="#134e4a">BSL Sync Client Thin</text>
+  <text x="50" y="346" fill="#0f766e">На ПК каждого разработчика</text>
+  <path d="M50 363 H304" stroke="#99e0d5"/>
+  <text x="50" y="390">EDT, XML, CF, CFE и справка</text>
+  <text x="50" y="418">Передача изменений файлов</text>
+  <text x="50" y="446">Без локального анализатора</text>
+  <rect x="422" y="280" width="316" height="188" rx="12" fill="#eef2ff" stroke="#818cf8" stroke-width="1.6"/>
+  <text x="442" y="316" font-size="20" font-weight="700" fill="#312e81">BSLHub</text>
+  <text x="442" y="346" fill="#4338ca">Проверка JWT и владельца</text>
+  <path d="M442 363 H718" stroke="#c7d2fe"/>
+  <text x="442" y="390">Изоляция проектов по владельцу</text>
+  <text x="442" y="418">Личные и общие подключения</text>
+  <text x="442" y="446">Управление памятью и очередью</text>
+  <rect x="836" y="280" width="294" height="188" rx="12" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="856" y="316" font-size="20" font-weight="700" fill="#064e3b">bslls-sqlite</text>
+  <text x="856" y="346" fill="#047857">Общий анализатор BSL</text>
+  <path d="M856 363 H1110" stroke="#a7f3d0"/>
+  <text x="856" y="390">Индексация и анализ кода</text>
+  <text x="856" y="418">Выгрузка неактивных проектов</text>
+  <text x="856" y="446">3,5 ГиБ на контейнер в Compose</text>
+  <path d="M742 376 H832" stroke="#52647d" stroke-width="2.4" marker-start="url(#slate)" marker-end="url(#slate)"/>
+  <text x="787" y="362" font-size="14" font-weight="600" text-anchor="middle">BSL</text>
+
+  <!-- Два маршрута к 1С и отдельный кэш кода -->
+  <g fill="none" stroke-width="2.4">
+    <path d="M177 472 V548" stroke="#0d9488" marker-start="url(#teal)" marker-end="url(#teal)"/>
+    <path d="M580 472 V548" stroke="#2563eb" marker-start="url(#blue)" marker-end="url(#blue)"/>
+    <path d="M983 472 V548" stroke="#52647d" marker-start="url(#slate)" marker-end="url(#slate)"/>
+  </g>
+  <g font-weight="600">
+    <text x="190" y="516" fill="#0f766e">Relay</text>
+    <text x="593" y="516" fill="#1d4ed8">Direct · HTTPS</text>
+    <text x="996" y="516">Индексы кода</text>
+  </g>
+  <rect x="30" y="552" width="708" height="172" rx="12" fill="#fff" stroke="#94a3b8"/>
+  <path d="M378 574 V652 M50 666 H718" stroke="#cbd5e1"/>
+  <text x="50" y="585" font-size="19" font-weight="700" fill="#134e4a">Локальная база 1С</text>
+  <text x="50" y="615">Доступ с ПК или через его VPN</text>
+  <text x="50" y="643" font-weight="600">Клиент должен быть запущен</text>
+  <text x="400" y="585" font-size="19" font-weight="700" fill="#1e3a8a">База 1С через веб-сервер</text>
+  <text x="400" y="615">BSLHub обращается к базе сам</text>
+  <text x="400" y="643" font-weight="600">Рабочий ПК можно выключить</text>
+  <text x="384" y="701" text-anchor="middle" font-weight="600">BSLDataMCP.cfe · Только чтение с учётом ролей и RLS пользователя 1С</text>
+  <rect x="836" y="552" width="294" height="172" rx="12" fill="#fff" stroke="#94a3b8"/>
+  <text x="856" y="585" font-size="19" font-weight="700" fill="#0f172a">SQLite-кэш на диске</text>
+  <text x="856" y="615">Индекс остаётся на сервере</text>
+  <text x="856" y="643">и загружается в память</text>
+  <text x="856" y="671">при обращении к проекту.</text>
+  <text x="856" y="701" fill="#047857" font-weight="600">1С:ERP из кэша: 0,53–0,77 с</text>
+</svg>
