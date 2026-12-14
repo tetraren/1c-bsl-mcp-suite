@@ -2,7 +2,9 @@
 
 Codex, Claude Code и другие агенты через MCP находят код в вашей конфигурации, сверяются со справкой платформы и читают данные подключённых баз 1С. После правок вы выбираете, какие изменения перенести в Конфигуратор патчем `.cf` или `.cfe`. В EDT работаете прямо с проектом.
 
-**[Скачать бесплатно для Windows x64](https://github.com/tetraren/1c-bsl-mcp-suite/releases/latest)** · [Быстрый старт](#быстрый-старт-desktop-all-in-one) · [Для компаний и облака](#для-компаний-и-облака) · [Статья на Инфостарте](https://infostart.ru/1c/tools/2866398/)
+**[Скачать бесплатно для Windows x64](https://github.com/tetraren/1c-bsl-mcp-suite/releases/latest)** · [Быстрый старт](#быстрый-старт-desktop-all-in-one) · [Для компаний и облака](#для-компаний-и-облака)
+
+[![Инфостарт](https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg)](https://infostart.ru/1c/tools/2866398/) · [Статья на Инфостарте](https://infostart.ru/1c/tools/2866398/)
 
 ![BSL Suite: код из EDT, CF и CFE, справка и данные баз 1С для ИИ-агентов через MCP. Выбранные правки — в патч для Конфигуратора.](docs/images/bsl-suite.svg)
 
