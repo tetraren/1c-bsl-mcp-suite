@@ -1,49 +1,48 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
       "ref": "main",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "7200c8254cf22d5a698fcabe9ff718e01d8fe73627a55ee615710c866b2a12d5"
+      "expectedSha256": ""
     },
     "hub": {
       "repoPath": "BSLHub",
       "ref": "main",
-      "version": "0.4.15",
+      "version": "0.4.16",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": "9f705b09abd88be979fbea1e5d311477faeb844389220ead08beea1c599aec73"
+      "expectedSha256": ""
     },
     "ls": {
       "repoPath": "BSLLSmod",
       "gitUrl": "https://github.com/tetraren/bsl-language-server-sqlite.git",
       "ref": "main",
-      "version": "0.2.31",
+      "version": "0.2.32",
       "artifact": "BSLLSmod/dist/bslls-sqlite.jar",
       "targetFile": "bslls-sqlite.jar",
-      "expectedSha256": "048c33f608eb8d44b0817491e234c0e6c1ea37d506ba67d6e48f9c53fea7abf2"
+      "expectedSha256": ""
     },
     "unpack": {
       "repoPath": "BSLunpack",
       "ref": "main",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "artifact": "BSLunpack/dist/bslunpack.exe",
-      "codecDir": "BSLunpack/dist/codec",
-      "targetFile": "bslunpack.exe",
-      "targetCodecDir": "codec"
+      "targetFile": "bslunpack.exe"
     },
     "engine": {
       "repoPath": "ibcmd-rs",
+      "gitUrl": "https://github.com/tetraren/ibcmd-bsl.git",
       "ref": "main",
-      "version": "0.4.6",
-      "artifact": "BSLunpack/dist/codec/engine/ibcmd-rs.exe",
-      "targetFile": "codec/engine/ibcmd-rs.exe",
-      "expectedSha256": "b9bfcb42b079d7939601819babcac4034c63b0affa1cd720d437bfef9c62ebcb"
+      "version": "0.5.2",
+      "artifact": "BSLunpack/dist/ibcmd-bsl.exe",
+      "targetFile": "ibcmd-bsl.exe",
+      "expectedSha256": ""
     },
     "jdk": {
       "version": "IBM Semeru Runtime Open Edition 25.0.5.0.3 (OpenJ9 jlink)",

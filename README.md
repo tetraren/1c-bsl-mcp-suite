@@ -108,7 +108,7 @@ claude mcp add --transport http bsl http://127.0.0.1:39500/mcp
 | **bsl-hub** | Go-шлюз: OAuth 2.0, Sync API, бюджет памяти, управление анализатором | [bsl-hub](https://github.com/tetraren/bsl-hub) |
 | **bsl-sync-client** | Windows GUI-клиент: мониторинг ФС, локальный MCP и синхронизация с сервером | [bsl-sync-client](https://github.com/tetraren/bsl-sync-client) |
 | **bsl-unpack** | Распаковщик и кэширующий инкрементальный импортер `.cf` / `.cfe` | [bsl-unpack](https://github.com/tetraren/bsl-unpack) |
-| **ibcmd-rs** | Форк Rust-декодера контейнеров 1С (потоковый режим и старые форматы CF) | [ibcmd-rs](https://github.com/tetraren/ibcmd-rs) |
+| **ibcmd-bsl** | Развитие Rust-декодера контейнеров 1С (`FormatResolver v2`, потоковый режим, 1CD) | [ibcmd-bsl](https://github.com/tetraren/ibcmd-bsl) |
 
 ---
 

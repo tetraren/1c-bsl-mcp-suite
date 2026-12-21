@@ -289,10 +289,9 @@ function Build-Bundle([string]$bundleProfile) {
         }
     }
 
-    # 3. BSLunpack + codec (AllInOne, and optionally Thin)
+    # 3. BSLunpack + ibcmd-bsl engine (AllInOne, and optionally Thin)
     if ($isAllInOne -or $IncludeUnpackInThin) {
         $unpackSrc = Resolve-WorkspacePath $c.unpack.artifact
-        $codecSrc = Resolve-WorkspacePath $c.unpack.codecDir
         if (Test-Path -LiteralPath $unpackSrc) {
             $unpackDst = Join-Path $stageRoot $c.unpack.targetFile
             Copy-Item -LiteralPath $unpackSrc -Destination $unpackDst -Force
@@ -304,11 +303,20 @@ function Build-Bundle([string]$bundleProfile) {
                 workingTree = $unpackGit.workingTree
                 sha256      = (Get-Sha256Lower $unpackDst)
             })
-            if (Test-Path -LiteralPath $codecSrc) {
-                Copy-Tree $codecSrc (Join-Path $stageRoot $c.unpack.targetCodecDir)
+            if ($c.unpack.PSObject.Properties['codecDir'] -and $c.unpack.codecDir) {
+                $codecSrc = Resolve-WorkspacePath $c.unpack.codecDir
+                if (Test-Path -LiteralPath $codecSrc) {
+                    Copy-Tree $codecSrc (Join-Path $stageRoot $c.unpack.targetCodecDir)
+                }
             }
             if ($c.PSObject.Properties['engine'] -and $c.engine) {
+                $engineSrc = Resolve-WorkspacePath $c.engine.artifact
                 $engineDst = Join-Path $stageRoot ($c.engine.targetFile -replace '/', '\')
+                if (Test-Path -LiteralPath $engineSrc) {
+                    $engineParent = Split-Path -Parent $engineDst
+                    if ($engineParent) { [void][IO.Directory]::CreateDirectory($engineParent) }
+                    Copy-Item -LiteralPath $engineSrc -Destination $engineDst -Force
+                }
                 if (Test-Path -LiteralPath $engineDst) {
                     $engineSha = Get-Sha256Lower $engineDst
                     Verify-ExpectedHash 'engine' $engineSha $c.engine.expectedSha256
@@ -320,6 +328,8 @@ function Build-Bundle([string]$bundleProfile) {
                         workingTree = $engineGit.workingTree
                         sha256      = $engineSha
                     })
+                } else {
+                    Write-Warning "Engine binary not found at $engineSrc"
                 }
             }
         } else {
@@ -357,8 +367,12 @@ function Build-Bundle([string]$bundleProfile) {
         })
     }
 
-    # 4. Licenses and notices
+    # 4. Distribution README, licenses and notices
     $suiteDir = Split-Path -Parent $PSScriptRoot
+    $distReadmeSrc = Join-Path $suiteDir 'docs\DIST-README.md'
+    if (Test-Path -LiteralPath $distReadmeSrc) {
+        Copy-Item -LiteralPath $distReadmeSrc -Destination (Join-Path $stageRoot 'README.md') -Force
+    }
     foreach ($docName in @('LICENSE', 'AUTHORS.md')) {
         $docSrc = Join-Path $suiteDir $docName
         if (Test-Path -LiteralPath $docSrc) {
