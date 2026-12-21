@@ -9,7 +9,7 @@
       "version": "0.2.11",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": ""
+      "expectedSha256": "43c2dab22226d25e8ea2cf1e9b997ded26bc28032e94c5bba3924e17991a6bd0"
     },
     "hub": {
       "repoPath": "BSLHub",
@@ -17,7 +17,7 @@
       "version": "0.4.16",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": ""
+      "expectedSha256": "c589f27e407a7bc97defa1626f0c4b0bdeca1efbcb016e94d9a733a0c4d5934c"
     },
     "ls": {
       "repoPath": "BSLLSmod",
@@ -26,14 +26,15 @@
       "version": "0.2.32",
       "artifact": "BSLLSmod/dist/bslls-sqlite.jar",
       "targetFile": "bslls-sqlite.jar",
-      "expectedSha256": ""
+      "expectedSha256": "3d02c6a40e30d0197ab817ed88842257472b1eeaf3d2047699fffb640baed23f"
     },
     "unpack": {
       "repoPath": "BSLunpack",
       "ref": "main",
       "version": "1.1.2",
       "artifact": "BSLunpack/dist/bslunpack.exe",
-      "targetFile": "bslunpack.exe"
+      "targetFile": "bslunpack.exe",
+      "expectedSha256": "385b868e1c413711bb3caf2279b48551d50bd0d13625e61a3b34c2fb55fb4d21"
     },
     "engine": {
       "repoPath": "ibcmd-rs",
@@ -42,7 +43,7 @@
       "version": "0.5.2",
       "artifact": "BSLunpack/dist/ibcmd-bsl.exe",
       "targetFile": "ibcmd-bsl.exe",
-      "expectedSha256": ""
+      "expectedSha256": "11908acb2356bfe94efaeacf7c4a0c109aed58ededde140cd0abd9f075feb81c"
     },
     "jdk": {
       "version": "IBM Semeru Runtime Open Edition 25.0.5.0.3 (OpenJ9 jlink)",
