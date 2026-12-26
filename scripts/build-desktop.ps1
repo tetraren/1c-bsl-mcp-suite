@@ -295,13 +295,15 @@ function Build-Bundle([string]$bundleProfile) {
         if (Test-Path -LiteralPath $unpackSrc) {
             $unpackDst = Join-Path $stageRoot $c.unpack.targetFile
             Copy-Item -LiteralPath $unpackSrc -Destination $unpackDst -Force
+            $unpackSha = Get-Sha256Lower $unpackDst
+            Verify-ExpectedHash 'unpack' $unpackSha $c.unpack.expectedSha256
             $unpackGit = Get-GitMeta (Resolve-WorkspacePath $c.unpack.repoPath)
             [void]$entries.Add([ordered]@{
                 file        = $c.unpack.targetFile
                 version     = $c.unpack.version
                 revision    = $unpackGit.revision
                 workingTree = $unpackGit.workingTree
-                sha256      = (Get-Sha256Lower $unpackDst)
+                sha256      = $unpackSha
             })
             if ($c.unpack.PSObject.Properties['codecDir'] -and $c.unpack.codecDir) {
                 $codecSrc = Resolve-WorkspacePath $c.unpack.codecDir
@@ -329,7 +331,7 @@ function Build-Bundle([string]$bundleProfile) {
                         sha256      = $engineSha
                     })
                 } else {
-                    Write-Warning "Engine binary not found at $engineSrc"
+                    throw "Missing engine binary: $engineSrc"
                 }
             }
         } else {

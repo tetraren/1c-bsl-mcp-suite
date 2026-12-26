@@ -56,7 +56,7 @@ jobs:
       - name: Build AllInOne and Thin packages
         shell: pwsh
         run: |
-          .\BSLSuite\scripts\build-desktop.ps1 -Profile All
+          .\BSLSuite\scripts\build-desktop.ps1 -Profile All -VerifyExpectedSha
 
       - name: Run desktop smoke test
         shell: pwsh

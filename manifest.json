@@ -1,23 +1,23 @@
 {
   "suite": "BSLSuite",
-  "version": "0.2.15",
+  "version": "0.2.16",
   "platform": "windows-amd64",
   "components": {
     "client": {
       "repoPath": "BSLSyncClient",
       "ref": "main",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "artifact": "BSLSyncClient/dist/BSLSyncClient.exe",
       "targetFile": "BSLSyncClient.exe",
-      "expectedSha256": "43c2dab22226d25e8ea2cf1e9b997ded26bc28032e94c5bba3924e17991a6bd0"
+      "expectedSha256": "489bffb5fb47a0403147d57f4ac5a2cad31c23a341e6c5c333c929732792b440"
     },
     "hub": {
       "repoPath": "BSLHub",
       "ref": "main",
-      "version": "0.4.16",
+      "version": "0.4.17",
       "artifact": "BSLHub/dist/bsl-sync-hub.exe",
       "targetFile": "bsl-sync-hub.exe",
-      "expectedSha256": "c589f27e407a7bc97defa1626f0c4b0bdeca1efbcb016e94d9a733a0c4d5934c"
+      "expectedSha256": "a8fdef5095f38be3b781b79d84bf30f205f5dd7198b4ecefc0d91d0b40af4310"
     },
     "ls": {
       "repoPath": "BSLLSmod",
@@ -53,10 +53,10 @@
     },
     "dataExtension": {
       "repoPath": "BSLDataMCP",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "artifact": "BSLDataMCP/dist/BSLDataMCP.cfe",
       "targetFile": "BSLDataMCP.cfe",
-      "expectedSha256": "2f85c4728c54cd38951de84d9907bbb6d29420346bd4172b7402eef42dd4f96a"
+      "expectedSha256": "2ba092046f7088c9787658ebf0a5b42d66820ff42289786873d49feb40f32a1d"
     },
     "liteApache": {
       "version": "Apache HTTP Server 2.4.66 (Win64 VS17 stripped)",
